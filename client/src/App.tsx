@@ -1,8 +1,9 @@
-import { Switch, Route } from "wouter";
-import { Toaster } from "@/components/ui/toaster";
-import { ThemeProvider } from "@/contexts/theme-context";
-import Home from "@/pages/home";
-import NotFound from "@/pages/not-found";
+import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
+import { Route, Switch } from 'wouter';
+import { Toaster } from '@/components/ui/toaster';
+import { ThemeProvider } from '@/contexts/theme-context';
+import Home from '@/pages/home';
+import NotFound from '@/pages/not-found';
 
 function AppRoutes() {
   return (
@@ -16,8 +17,12 @@ function AppRoutes() {
 function App() {
   return (
     <ThemeProvider>
-      <Toaster />
-      <AppRoutes />
+      <MotionConfig reducedMotion="user">
+        <LazyMotion features={domAnimation}>
+          <Toaster />
+          <AppRoutes />
+        </LazyMotion>
+      </MotionConfig>
     </ThemeProvider>
   );
 }
