@@ -1,15 +1,13 @@
-import { m, useReducedMotion } from 'framer-motion';
 import { Award, BadgeCheck, ExternalLink, GraduationCap } from 'lucide-react';
 import { AWARDS, CERTIFICATIONS, EDUCATION } from '@/data';
 import Section from '@/components/layout/section';
+import Reveal from '@/components/sections/reveal';
 
 export default function Credentials() {
-  const prefersReduced = useReducedMotion();
-
   return (
     <Section
       id="credentials"
-      index="06"
+      index="08"
       eyebrow="CREDENTIALS"
       title="Certifications, awards & education"
       lede="Continuous certification across agentic coding, AI fundamentals, cloud engineering, and modern full-stack web architecture."
@@ -26,17 +24,10 @@ export default function Credentials() {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {CERTIFICATIONS.map((cert, idx) => (
-              <m.article
+              <Reveal
                 key={cert.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-                animate={prefersReduced ? { opacity: 1, y: 0 } : undefined}
-                whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={
-                  prefersReduced
-                    ? { duration: 0 }
-                    : { duration: 0.24, delay: Math.min(idx * 0.03, 0.18), ease: 'easeOut' }
-                }
+                as="article"
+                delayMs={Math.min(idx * 30, 180)}
                 className="hairline flex items-start justify-between gap-4 rounded-[var(--radius)] bg-card/90 p-4 transition-colors hover:border-trace/70"
               >
                 <div className="flex min-w-0 items-start gap-3">
@@ -86,7 +77,7 @@ export default function Credentials() {
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 ) : null}
-              </m.article>
+              </Reveal>
             ))}
           </div>
         </div>

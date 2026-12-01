@@ -23,9 +23,21 @@ export const PROFILE: Profile = {
 };
 
 export const NAV_SECTIONS: NavSection[] = [
-  { id: 'top', label: 'Overview', index: '01' },
+  { id: 'top', label: 'Overview', index: '01', showInDesktopNav: false },
   { id: 'pillars', label: 'Pillars', index: '02' },
-  { id: 'work', label: 'Case Studies', index: '03' },
+  { id: 'work', label: 'Case Studies', shortLabel: 'Work', index: '03' },
+  { id: 'systems', label: 'Architecture Lab', shortLabel: 'Lab', index: '04' },
+  { id: 'ai', label: 'Agentic AI', shortLabel: 'AI', index: '05' },
+  { id: 'experience', label: 'Experience', index: '06' },
+  { id: 'toolbox', label: 'Toolbox', index: '07', showInDesktopNav: false },
+  { id: 'credentials', label: 'Credentials', index: '08', showInDesktopNav: false },
+  { id: 'contact', label: 'Contact', index: '09' },
+];
+
+export const NAV_SECTIONS_V1: NavSection[] = [
+  { id: 'top', label: 'Overview', index: '01', showInDesktopNav: false },
+  { id: 'pillars', label: 'Pillars', index: '02' },
+  { id: 'work', label: 'Case Studies', shortLabel: 'Work', index: '03' },
   { id: 'experience', label: 'Experience', index: '04' },
   { id: 'toolbox', label: 'Toolbox', index: '05' },
   { id: 'credentials', label: 'Credentials', index: '06' },

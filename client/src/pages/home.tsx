@@ -1,62 +1,102 @@
-import { useCallback, useRef, useState } from 'react';
+import { Suspense, lazy } from 'react';
 import type React from 'react';
-import CommandPalette from '@/components/command-palette';
 import SiteFooter from '@/components/layout/site-footer';
 import SiteHeader from '@/components/layout/site-header';
 import SkipLink from '@/components/layout/skip-link';
-import CaseStudies from '@/components/sections/case-studies';
-import Contact from '@/components/sections/contact';
-import Credentials from '@/components/sections/credentials';
-import Experience from '@/components/sections/experience';
 import Hero from '@/components/sections/hero';
 import Pillars from '@/components/sections/pillars';
-import Toolbox from '@/components/sections/toolbox';
-import { NAV_SECTIONS } from '@/data';
+import { useShowcase } from '@/contexts/showcase-context';
+import { NAV_SECTIONS, NAV_SECTIONS_V1 } from '@/data';
 import { useActiveSection } from '@/hooks/use-active-section';
+import { useCommandPalette } from '@/hooks/use-command-palette';
 
-const SECTION_IDS = NAV_SECTIONS.map((section) => section.id);
+const CaseStudies = lazy(() => import('@/components/sections/case-studies'));
+const ArchitectureLab = lazy(
+  () => import('@/components/lab/architecture-lab'),
+);
+const BelowFoldV2 = lazy(() => import('@/pages/below-fold-v2'));
+const ShowcaseV1Host = lazy(() => import('@/pages/showcase-v1-host'));
+const CommandPalette = lazy(() => import('@/components/command-palette'));
+
+const SECTION_IDS_V2 = NAV_SECTIONS.map((section) => section.id);
+const SECTION_IDS_V1 = NAV_SECTIONS_V1.map((section) => section.id);
+
+function SectionPlaceholder({ label }: { label: string }) {
+  return (
+    <section
+      aria-label={label}
+      className="border-t border-line py-16 sm:py-20 lg:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="hairline rounded-md bg-card/50 px-6 py-12 text-center font-mono text-xs tracking-widest text-muted-foreground uppercase">
+          Loading {label}...
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home(): React.JSX.Element {
-  const [commandOpen, setCommandOpen] = useState(false);
-  const returnFocusRef = useRef<HTMLElement | null>(null);
-  const activeSection = useActiveSection(SECTION_IDS);
-
-  const openCommandPalette = useCallback((trigger?: HTMLElement | null) => {
-    if (trigger) {
-      returnFocusRef.current = trigger;
-    } else if (
-      typeof document !== 'undefined' &&
-      document.activeElement instanceof HTMLElement
-    ) {
-      returnFocusRef.current = document.activeElement;
-    }
-    setCommandOpen(true);
-  }, []);
+  const { version } = useShowcase();
+  const activeSectionIds = version === 'v1' ? SECTION_IDS_V1 : SECTION_IDS_V2;
+  const activeSection = useActiveSection(activeSectionIds);
+  const {
+    open: commandOpen,
+    hasOpened: hasOpenedCommand,
+    openPalette,
+    handleOpenChange,
+    returnFocusRef,
+  } = useCommandPalette();
 
   return (
     <div className="min-h-screen bg-background bg-grid text-foreground">
       <SkipLink />
       <SiteHeader
         activeSection={activeSection}
-        onOpenCommandPalette={openCommandPalette}
+        onOpenCommandPalette={openPalette}
       />
 
       <main id="main" className="relative">
-        <Hero onOpenCommandPalette={openCommandPalette} />
-        <Pillars />
-        <CaseStudies />
-        <Experience />
-        <Toolbox />
-        <Credentials />
-        <Contact />
+        {version === 'v1' ? (
+          <Suspense
+            fallback={
+              <SectionPlaceholder label="v1 Blueprint Dossier showcase" />
+            }
+          >
+            <ShowcaseV1Host onOpenCommandPalette={openPalette} />
+          </Suspense>
+        ) : (
+          <>
+            <Hero onOpenCommandPalette={openPalette} />
+            <Pillars />
+            <Suspense fallback={<SectionPlaceholder label="case studies" />}>
+              <CaseStudies />
+            </Suspense>
+            <Suspense
+              fallback={<SectionPlaceholder label="Architecture Lab" />}
+            >
+              <ArchitectureLab />
+            </Suspense>
+            <Suspense
+              fallback={<SectionPlaceholder label="portfolio sections" />}
+            >
+              <BelowFoldV2 />
+            </Suspense>
+          </>
+        )}
       </main>
 
       <SiteFooter />
-      <CommandPalette
-        open={commandOpen}
-        onOpenChange={setCommandOpen}
-        returnFocusRef={returnFocusRef}
-      />
+
+      {hasOpenedCommand ? (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={commandOpen}
+            onOpenChange={handleOpenChange}
+            returnFocusRef={returnFocusRef}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

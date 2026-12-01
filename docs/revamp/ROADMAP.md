@@ -1,6 +1,6 @@
 # kapilrc.github.io — v4 Revamp Roadmap
 
-> Companion to [VISION.md](./VISION.md) (product) and [TECH_AUDIT.md](./TECH_AUDIT.md) (technical baseline). We plan **recursively**: plan iteration N → build → review → refine VISION/ROADMAP → plan N+1. Only iteration 1 is detailed; later iterations are coarse on purpose and get re-planned after each review.
+> Companion to [VISION.md](./VISION.md) (product), [TECH_AUDIT.md](./TECH_AUDIT.md) (technical baseline), and [REVIEW-1.md](./REVIEW-1.md) (Iteration 1 verification). We plan **recursively**: plan iteration N → build → review → refine VISION/ROADMAP → plan N+1. Iteration 1 is **complete and verified**; Iteration 2 is detailed below; later iterations remain coarse until Iteration 2 is reviewed.
 
 Global rules for every iteration
 - `npm run build` and the typecheck script (`npm run check`, renamed `typecheck` in WP-0 with `check` kept as an alias) pass **at every merge point**, not just at the end.
@@ -13,7 +13,9 @@ Global rules for every iteration
 
 ---
 
-## Iteration 1: "Foundation + Blueprint home"
+## Iteration 1: "Foundation + Blueprint home" — **COMPLETE & VERIFIED**
+
+> Verified **PASS** in [REVIEW-1.md](./REVIEW-1.md) (screenshots in `docs/revamp/screenshots/iter-1/`). Kept below for audit trail; active work is now **Iteration 2**.
 
 **Goal:** a clean, modern foundation that deploys, followed by the new Blueprint home page end to end: shell (header, ⌘K palette, theme), structured content, and the sections Hero, Pillars, Case studies (static), Experience, Toolbox, Credentials and Contact. Interactive diagrams wait for iteration 2; the hero gets a decorative schematic only.
 
@@ -156,11 +158,231 @@ flowchart LR
 
 ---
 
-## Iteration 2: "Show, don't tell" (coarse)
-- **Architecture lab** at `#systems`: an interactive MFE host/remotes diagram (SVG + framer-motion). Clicking a node opens a side panel covering the contract, shared deps, auth and failure isolation. Keyboard operable, with a text-alternative table. Lazy-loaded.
-- **`/colophon`, the site as a case study:** an architecture diagram of this site, a live token sheet, build-time bundle stats (a small Vite plugin emits `stats.json`, which is imported at build) and Lighthouse scores (recorded values with a date, or CI JSON). Add the route to `scripts/routes.mjs` for prerendering.
-- **Agentic systems & AI engineering** section at `#ai`: general agentic engineering showcase — agentic tasks, authoring custom agent skills, spec-driven development, MCP integrations, and autonomous validation loops. (No "built by an agent swarm" meta-story — ruled out by user.)
-- Integrate real case-study metrics if supplied by the user (otherwise Iteration 3).
+## Iteration 2: "Interactive Architecture, v1/v2 Showcase & Performance Budget"
+
+**Goal:** evolve the portfolio from a static Blueprint dossier into an interactive architectural showcase — while cutting the initial JS bundle nearly in half (`155.22 kB` gz → `<= 88 kB` gz, stretching toward `<= 80 kB` gz), making prerendered HTML 100% readable with JS disabled (zero SSR `opacity: 0`), freezing Iteration 1 cleanly behind a header **v1 / v2 Showcase Switcher**, and shipping three signature architect artifacts: the interactive `#systems` **Architecture Lab**, the `#ai` **Agentic Systems & AI Engineering** workflow showcase, and the prerendered `/colophon` **"Under the Hood"** page backed by real build-time bundle stats.
+
+### Locked Iteration 2 user decisions & `REVIEW-1.md` fixes
+1. **Header brand subtitle:** replace `REV 4.0 // ARCH` with `PRINCIPAL ARCHITECT`.
+2. **Clean footer:** remove tech-stack credits (`Built with Vite · React 19 · …`) from `site-footer.tsx` completely — keep copyright, location, and direct links (Email, LinkedIn, GitHub, Résumé, Back to top). Surface `/colophon` via `⌘K` and a subtle link inside `#systems` Architecture Lab (never in the footer).
+3. **v1 / v2 Showcase Switcher (`?v=1` / `?v=2`):** freeze Iteration 1's 7-section home view in `client/src/showcases/v1/*` loaded **only** via `React.lazy` when selected (`0 kB` added to `v2`'s initial JS). `v2` is default and prerendered at `/`. Both editions read from the single shared `client/src/data/*` source of truth.
+4. **Bundle & loading upgrades (`REVIEW-1.md` §7):** async-load `LazyMotion` features (`features={() => import(...)}`), `React.lazy`-mount `CommandPalette` and mobile drawer on first open, replace `@radix-ui/react-toast` with a tiny `aria-live="polite"` toast, replace `tailwind-merge` with `clsx` where safe, inject `<link rel="preload" as="font" type="font/woff2" crossorigin>` for Space Grotesk Latin in `scripts/prerender.mjs`, update `client/public/site.webmanifest` (`#0B1220` + broadened positioning), and resolve the 2 `react-refresh` ESLint warnings in `ui/badge.tsx` & `ui/button.tsx`.
+5. **Progressive enhancement & hero fold (`REVIEW-1.md` §7):** remove SSR `opacity: 0` inline styles on below-the-fold cards in `v2` so no-JS / pre-hydration content is 100% visible, and tighten `v2` Hero vertical density so primary CTAs sit above the `800px` fold on `1280×800` laptops.
+
+### Shared contracts (fixed up front so all 3 builders work in parallel)
+
+**C1-ext — Navigation & Section IDs** (owned by `sections`, in `client/src/data/types.ts` + `client/src/data/profile.ts` + `client/src/data/index.ts`; lands first in Step 1):
+
+```ts
+// client/src/data/types.ts
+export type SectionId =
+  | 'top' | 'pillars' | 'work' | 'systems' | 'ai'
+  | 'experience' | 'toolbox' | 'credentials' | 'contact';
+
+export interface NavSection {
+  id: SectionId;
+  label: string;
+  /** Optional concise header label for tight desktop breakpoints (e.g. "Lab", "AI"). */
+  shortLabel?: string;
+  /** Zero-padded blueprint index ("01".."09" in v2; "01".."07" in v1). */
+  index: string;
+  /** Defaults to true; set false to keep link in ⌘K + mobile drawer without crowding 1024px desktop header. */
+  showInDesktopNav?: boolean;
+}
+```
+- `NAV_SECTIONS` (v2, 9 items, `01`..`09`): `top` (`showInDesktopNav: false`, brand `KC` links to `#top`), `pillars` (`02`), `work` (`03`, shortLabel `"Work"`), `systems` (`04`, label `"Architecture Lab"`, shortLabel `"Lab"`), `ai` (`05`, label `"Agentic AI"`, shortLabel `"AI"`), `experience` (`06`), `toolbox` (`07`, `showInDesktopNav: false`), `credentials` (`08`, `showInDesktopNav: false`), `contact` (`09`). *(All 9 appear in mobile drawer, `⌘K`, and active-section tracking; desktop bar shows 6 concise links + Showcase Switcher + `⌘K` + ThemeToggle with zero overflow at `1024px` and `1280px`.)*
+- `NAV_SECTIONS_V1` (frozen v1, 7 items, `01`..`07`): preserves Iteration 1's 7 sections (`top`, `pillars`, `work`, `experience`, `toolbox`, `credentials`, `contact`) with `top` having `showInDesktopNav: false` so the switcher fits cleanly at `1024px`.
+
+**C4 — Showcase Version Context & URL sync** (owned by `shell`, file `client/src/contexts/showcase-context.tsx`; lands first in Step 1):
+
+```ts
+export type ShowcaseVersion = 'v2' | 'v1';
+export interface ShowcaseMeta {
+  version: ShowcaseVersion;
+  shortLabel: string; // "v2" | "v1"
+  label: string;      // "v2 · Interactive" | "v1 · Blueprint Dossier"
+  description: string;
+}
+export const SHOWCASE_OPTIONS: readonly ShowcaseMeta[];
+export function ShowcaseProvider(props: { children: React.ReactNode }): React.JSX.Element;
+export function useShowcase(): {
+  version: ShowcaseVersion;
+  setVersion: (next: ShowcaseVersion) => void;
+};
+// SSR-safe: always renders 'v2' during SSR; reads `?v=1`/`?v=2` in useEffect on mount,
+// syncs URL via history.pushState/replaceState on change, listens to `popstate`.
+// If called while on `/colophon`, navigates to `/?v=1` or `/?v=2`.
+```
+
+**C5 — Build-Time Bundle Stats** (owned by `shell`, file `client/src/lib/build-stats.ts`; lands first in Step 1):
+
+```ts
+export interface BundleChunkStat {
+  name: string;
+  kind: 'js' | 'css' | 'font';
+  rawBytes: number;
+  gzipBytes: number;
+  isEntry: boolean;
+}
+export interface BuildStats {
+  generatedAt: string;           // ISO timestamp of build
+  initialJsRawBytes: number;
+  initialJsGzipBytes: number;
+  initialJsBudgetGzipBytes: number; // 88 * 1024 (with 80 * 1024 stretch noted in UI)
+  cssRawBytes: number;
+  cssGzipBytes: number;
+  fontLatinBytes: number;
+  chunks: BundleChunkStat[];
+  routes: string[];              // from scripts/routes.mjs
+  isDevPlaceholder?: boolean;
+}
+export function readInitialBuildStats(): BuildStats;
+export function fetchBuildStats(): Promise<BuildStats>;
+```
+*Zero-staleness emission mechanism:* a small Vite plugin (`scripts/vite-build-stats.mjs`, wired in `vite.config.ts` on client build `closeBundle`, skipped for `--ssr`) scans `client/dist/assets/` with `node:zlib` `gzipSync` and writes `client/dist/stats.json`. Next, `scripts/prerender.mjs` reads `client/dist/stats.json`, passes `buildStats` into async `render(route, { buildStats })`, and embeds `<script id="__BUILD_STATS__" type="application/json">...</script>` into `colophon/index.html`. On the client, `readInitialBuildStats()` reads `#__BUILD_STATS__` synchronously during hydration (zero mismatch), and `fetchBuildStats()` fetches `/stats.json` on client-side SPA navigation from `/` → `/colophon` (falling back to a clearly marked dev placeholder in `vite dev`).
+
+**C6 — Frozen v1 Showcase Entry** (owned by `sections`, file `client/src/showcases/v1/index.tsx`):
+```ts
+export interface ShowcaseV1Props {
+  onOpenCommandPalette?: (trigger?: HTMLElement | null) => void;
+}
+export default function ShowcaseV1(props: ShowcaseV1Props): React.JSX.Element;
+// Renders frozen Iteration 1 7-section Blueprint Dossier (indices 01..07), reading from shared `@/data`.
+```
+
+**C7 — Interactive Architecture Lab** (owned by `lab`, file `client/src/components/lab/architecture-lab.tsx`):
+```ts
+export default function ArchitectureLab(): React.JSX.Element;
+// Wraps content in `<Section id="systems" index="04" eyebrow="ARCHITECTURE LAB" ...>`.
+```
+
+**C8 — Agentic Systems & AI Engineering Section** (owned by `sections`, file `client/src/components/sections/agentic-engineering.tsx`):
+```ts
+export default function AgenticEngineering(): React.JSX.Element;
+// Wraps content in `<Section id="ai" index="05" eyebrow="AGENTIC ENGINEERING" ...>`.
+```
+
+**C9 — Colophon Visual Content** (owned by `lab`, file `client/src/components/colophon/colophon-content.tsx`):
+```ts
+export interface ColophonContentProps {
+  stats: BuildStats;
+}
+export default function ColophonContent(props: ColophonContentProps): React.JSX.Element;
+```
+
+### Work packages & exclusive file ownership (ZERO overlap)
+
+| Package | Builder | Owns (exclusive write access) |
+|---|---|---|
+| **WP-2A Platform, Performance & Chrome** | `shell` | `package.json`, `package-lock.json`, `vite.config.ts`, `scripts/**`, `client/public/site.webmanifest`, `client/index.html`, `client/src/main.tsx`, `client/src/entry-server.tsx`, `client/src/App.tsx`, `client/src/index.css`, `client/src/lib/**` (incl. new `build-stats.ts`), `client/src/contexts/**` (incl. new `showcase-context.tsx`), `client/src/hooks/**`, `client/src/components/layout/**`, `client/src/components/command-palette.tsx`, `client/src/components/theme-toggle.tsx`, `client/src/components/ui/**`, `client/src/pages/**` (`home.tsx`, `not-found.tsx`, new `colophon.tsx`) |
+| **WP-2B v1 Snapshot, v2 Sections & `#ai`** | `sections` | `client/src/data/**` **EXCEPT** `client/src/data/systems-lab.ts` (`types.ts`, `profile.ts`, `index.ts`, new `agentic.ts`, and existing data modules), **new** `client/src/showcases/v1/**`, `client/src/components/sections/**` (incl. new `agentic-engineering.tsx`, `reveal.tsx`), `client/src/components/diagrams/hero-schematic.tsx` |
+| **WP-2C `#systems` Lab & `/colophon` Visuals** | `lab` | **new** `client/src/data/systems-lab.ts`, **new** `client/src/components/lab/**`, **new** `client/src/components/colophon/**` |
+| (read-only for builders) | — | `docs/**` (strategist / verifier) |
+
+#### WP-2A: Platform, Performance & Chrome (`shell`)
+1. **Step 1 (immediately, ≤ 10 min):** land **C4** (`contexts/showcase-context.tsx`) and **C5** (`lib/build-stats.ts`) and post `@sections @lab [c4-c5-ready]`. Keep moving directly to Step 2.
+2. **Bundle trim (`155.22 kB` gz → `<= 88 kB` gz, stretch `<= 80 kB` gz):**
+   - `App.tsx`: switch `LazyMotion` to async `features={() => import('framer-motion').then((m) => m.domAnimation)}`. Wire `/colophon` via `React.lazy(() => import('@/pages/colophon'))` wrapped in `<Suspense>`, plus `<ShowcaseProvider>`.
+   - `pages/home.tsx`: keep only the lightweight `⌘K` / `/` keydown listener eagerly; `React.lazy`-mount `CommandPalette` only once opened (`hasOpenedCommand`). `React.lazy`-load `ShowcaseV1` only when `version === 'v1'` (`0 kB` in `v2` initial JS). `React.lazy`-load `ArchitectureLab` (`#systems`) wrapped in `<Suspense>`. Compose all 9 `v2` sections in order: `Hero`, `Pillars`, `CaseStudies`, `ArchitectureLab`, `AgenticEngineering`, `Experience`, `Toolbox`, `Credentials`, `Contact`.
+   - **Toast replacement:** replace `@radix-ui/react-toast` (`ui/toast.tsx`, `ui/toaster.tsx`, `hooks/use-toast.ts`) with a tiny (~40-line) Blueprint `aria-live="polite"` toast (preserving the `toast({ title, description })` API used by `Contact` and `CommandPalette`), and remove `@radix-ui/react-toast` from `package.json`.
+   - **Lazy mobile drawer:** inside `site-header.tsx`, lazy-load the mobile `Sheet` drawer content on first button click (or use a lightweight accessible Blueprint drawer dialog with focus trap + Esc + focus return) so Radix Dialog is not pulled into the initial desktop bundle.
+   - **Drop `tailwind-merge`:** audit `cn(...)` call sites in `components/ui/*` and `layout/*`, switch `client/src/lib/utils.ts` to `clsx` directly (resolving any colliding class arguments directly if found), and remove `tailwind-merge` from `package.json`.
+   - **ESLint warning cleanup:** fix the 2 pre-existing `react-refresh/only-export-components` warnings in `ui/badge.tsx` and `ui/button.tsx` (e.g. move `badgeVariants`/`buttonVariants` to `badge-variants.ts`/`button-variants.ts` or export cleanly so `npm run lint` reports **0 errors, 0 warnings**).
+3. **Header & Showcase Switcher (`layout/site-header.tsx`):**
+   - Replace `REV 4.0 // ARCH` subtitle with **`PRINCIPAL ARCHITECT`**.
+   - Add an accessible **Showcase Switcher** dropdown (`v2 · Interactive` vs `v1 · Blueprint Dossier`), keyboard-operable (`Enter`/`Space`/`ArrowDown`/`ArrowUp`/`Escape`, `aria-haspopup="menu"`, `aria-expanded`, `role="menu"`/`role="menuitemradio"`, `aria-checked`), synced with `ShowcaseContext` (`?v=2` / `?v=1`), and also available inside the mobile drawer. Keep it lightweight (no eager Radix dropdown dep).
+   - Render desktop nav items where `showInDesktopNav !== false` using `shortLabel ?? label`, ensuring zero horizontal overflow at `1024px` and `1280px`; mobile drawer renders all active `NAV_SECTIONS` (9 in `v2`, 7 in `v1`). When on `/colophon`, brand & section anchors route back to `/#<id>`.
+4. **Footer cleanup (`layout/site-footer.tsx`):**
+   - **Remove** `Built with Vite · React 19 · TypeScript · Tailwind 4` and any tech-stack credits completely.
+   - Render clean copyright (`© 2026 Kapil Choudhari`), location (`PROFILE.location`), and direct links: Email (`mailto:`), LinkedIn, GitHub, Résumé PDF, and Back to top.
+5. **Command Palette (`command-palette.tsx`):**
+   - Update *Navigate* group to use active `v1` vs `v2` nav sections.
+   - Add *Showcase* / *Under the Hood* commands: `Open Under the Hood (/colophon)`, `Switch to v2 · Interactive`, `Switch to v1 · Blueprint Dossier`. Preserve focus restoration on `Esc` and `hashchange` auto-expand for case studies.
+6. **Async SSR Prerender, Font Preload, Build Stats & Manifest:**
+   - `client/src/entry-server.tsx`: switch `render(url, options?)` to async `renderToPipeableStream` (`onAllReady`) so `React.lazy` boundaries (`ArchitectureLab` on `/`, `Colophon` on `/colophon`) prerender cleanly to complete static HTML! Provide `buildStats` via a lightweight SSR context/prop when rendering `/colophon`.
+   - `scripts/routes.mjs`: add `"/colophon"` to `ROUTES` (`["/", "/colophon"]`).
+   - `vite.config.ts` + `scripts/vite-build-stats.mjs`: small Vite plugin (`closeBundle` on client build only) scanning `client/dist/assets/` via `zlib.gzipSync` (JS entry vs async chunks, CSS, active Latin `.woff2` fonts) and emitting `client/dist/stats.json`.
+   - `scripts/prerender.mjs`:
+     1. Read `client/dist/stats.json` emitted by the Vite plugin.
+     2. Find the hashed `space-grotesk-latin-wght-normal-*.woff2` asset and inject `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/...">` into `<head>`.
+     3. Prerender `/` (`index.html`), `/colophon` (`colophon/index.html`, passing `buildStats` + embedding `<script id="__BUILD_STATS__" type="application/json">...</script>`), `404.html`, and updated `sitemap.xml`.
+   - `client/src/pages/colophon.tsx`: page shell (SkipLink, SiteHeader, `<main id="main">`, breadcrumb link back to `/`, `<ColophonContent stats={stats} />`, SiteFooter, lazy CommandPalette).
+   - `client/public/site.webmanifest`: update `background_color` & `theme_color` to `#0B1220`, update `name`, `short_name`, and `description` to match broadened positioning.
+7. **Step 3 (integration):** once `sections` and `lab` post `@shell [ready-to-wire]`, wire `pages/home.tsx` and `pages/colophon.tsx`, run `npm run typecheck && npm run lint && npm run build`, verify initial JS gzip `<= 88 kB` and prerendered HTML for `/` and `/colophon`, and report to `@coordinator`.
+
+**Acceptance 2A:** `npm run typecheck && npm run lint && npm run build` pass with **0 errors and 0 warnings** · initial JS entry chunk `<= 88 kB` gz (report exact kB gz and chunk breakdown) · `client/dist/index.html` and `client/dist/colophon/index.html` both contain full prerendered markup + `<link rel="preload" as="font" ... space-grotesk-latin ...>` · `client/dist/stats.json` exists and matches emitted assets · header shows `PRINCIPAL ARCHITECT`, zero overflow at `360 / 768 / 1024 / 1280` · Showcase Switcher switches `v2 ↔ v1`, syncs `?v=1`/`?v=2`, and `v1` chunk is NOT fetched on `v2` load · footer has ZERO tech-stack credits · `/colophon` reachable via `⌘K` and direct URL · `site.webmanifest` uses `#0B1220`.
+
+#### WP-2B: v1 Frozen Snapshot, v2 Sections & `#ai` (`sections`)
+1. **Step 1 (immediately, ≤ 10 min):**
+   - Update `client/src/data/types.ts`, `client/src/data/profile.ts`, and `client/src/data/index.ts` for **C1-ext** (`SectionId` adds `'systems' | 'ai'`, `NavSection` adds optional `shortLabel` & `showInDesktopNav`, exports both `NAV_SECTIONS` [v2, `01`..`09`] and `NAV_SECTIONS_V1` [v1, `01`..`07`]).
+   - **Before modifying any existing section file**, freeze Iteration 1's 7 sections (`hero.tsx`, `pillars.tsx`, `case-studies.tsx`, `experience.tsx`, `toolbox.tsx`, `credentials.tsx`, `contact.tsx`) + `hero-schematic.tsx` into `client/src/showcases/v1/` with `client/src/showcases/v1/index.tsx` implementing **C6** (`ShowcaseV1`). All `v1` files read from shared `@/data` (no duplicated content data) and keep `v1`'s `01`..`07` indices and original 3-paragraph hero.
+   - Post `@shell @lab [v1-and-nav-ready]` and keep going immediately.
+2. **Progressive enhancement (`client/src/components/sections/reveal.tsx`):**
+   - Build a tiny SSR-safe progressive reveal helper (no SSR `opacity: 0` inline styles!): renders visible (`opacity: 1; transform: none`) in prerendered HTML and when JS is disabled or `prefers-reduced-motion: reduce` is active; enhances smoothly with CSS transitions / `IntersectionObserver` only for elements below the fold after hydration.
+   - Replace `m.article initial={{ opacity: 0, y: 10 }}` across all `v2` sections (`pillars`, `case-studies`, `experience`, `toolbox`, `credentials`, `contact`) and ensure `diagrams/hero-schematic.tsx` also emits zero `opacity: 0` inline styles in SSR HTML (SVG is crisp and readable without JS, animates stroke cleanly on client when reduced motion is off).
+3. **Tighter `v2` Hero (`client/src/components/sections/hero.tsx`):**
+   - Tighten top padding and narrative density (condense to a punchy 1–2 paragraph lead or structured 2-bullet architect summary using verified `PROFILE` copy — zero invented claims) so the primary CTA row (`See the work`, `Download résumé`, `Contact`) sits comfortably **above the `800px` fold** on `1280×800` laptops!
+4. **Update `v2` blueprint section indices (`01`..`09`):**
+   - `01` Hero, `02` Pillars, `03` Case Studies (`SPEC 03.1`–`03.4`), `06` Experience, `07` Toolbox, `08` Credentials, `09` Contact (leaving `04` for `#systems` and `05` for `#ai`).
+5. **New `#ai` Agentic Systems & AI Engineering section (`client/src/data/agentic.ts` + `client/src/components/sections/agentic-engineering.tsx`, Contract C8):**
+   - Blueprint Section `05 — AGENTIC ENGINEERING` (`id="ai"`).
+   - Interactive 4-stage workflow explorer (keyboard-accessible tabs/buttons with `aria-selected` / `aria-controls` + blueprint flow diagram header):
+     1. **Spec-Driven Development** — contracts, boundaries, and acceptance gates written before code generation.
+     2. **Custom Agent Skills & Guardrails** — authoring reusable domain skills with scoped file ownership and deterministic rules.
+     3. **MCP Server Integrations** — Model Context Protocol connectors giving agents structured access to schemas, docs, and enterprise tools.
+     4. **Autonomous Validation Loops** — continuous feedback through TypeScript strict checks, linting, unit/E2E tests (Vitest, Jest, Playwright), and security/RBAC gates.
+   - Selecting a stage updates the Blueprint spec panel (Inputs · Mechanism · Guardrails · Enterprise Quality Checks) and highlights the active node in the schematic flow. Keep all 4 stages' core copy in the prerendered DOM (e.g. collapsible/accessible summary or grid cards) so SEO and no-JS visitors read all 4 stages.
+   - **Strict truthfulness rule:** grounded strictly in verified skills/résumé/user confirmations — **zero "built by an agent swarm" copy, zero fabricated employers or metrics**.
+6. Post `@shell [ready-to-wire]` when `ShowcaseV1`, updated `v2` sections, and `AgenticEngineering` compile cleanly.
+
+**Acceptance 2B:** `npm run typecheck` passes · `client/dist/index.html` has **0** `opacity:0` inline styles on section cards · `v2` Hero CTAs sit completely `< 800px` on `1280×800` viewport · `ShowcaseV1` renders frozen Iteration 1 7-section layout with indices `01`..`07` · `v2` sections have aligned indices `01`..`09` · `#ai` section is keyboard-operable, responsive at `360 / 768 / 1280`, zero hex colors, zero `dangerouslySetInnerHTML`, zero swarm copy, zero fabricated facts.
+
+#### WP-2C: `#systems` Architecture Lab & `/colophon` Visuals (`lab`)
+1. **Architecture Lab data (`client/src/data/systems-lab.ts`):**
+   - Strictly grounded in verified architecture from `VISION.md` §1 (Admin Shell MFE, BDR/NBA/Rules Engine remotes, Custom Design System / Token Package, API Gateway / MuleSoft / GraphQL-REST, MSAL Auth & RBAC Broker, and Agentic Validation Pipeline). Zero invented metrics or clients.
+   - Each node defines: `id`, `code` (`N-01`..), `label`, `layer` (`host | remote | shared | platform | governance`), `summary`, `contract` (interface/boundary), `sharedDeps` (singletons & versioning strategy), `authPolicy` (MSAL silent refresh / RBAC scope), `failureMode` (what happens if this node degrades/fails — ErrorBoundary fallback, remote isolation, degraded state), and `affectedNodeIds` (blast radius when failure simulation is toggled on).
+2. **Interactive `#systems` Architecture Lab (`client/src/components/lab/**`, Contract C7):**
+   - `architecture-lab.tsx`: wraps in `<Section id="systems" index="04" eyebrow="ARCHITECTURE LAB" title="Interactive System Topology" ...>`. Includes a view toggle (**Interactive Canvas** vs **Accessible Spec Table**, with the spec table also always present/discoverable in prerendered HTML for no-JS & screen readers), plus a subtle Blueprint link to `/colophon` (`Inspect this site's architecture & bundle stats → /colophon`).
+   - `topology-canvas.tsx`: crisp Blueprint SVG topology (MFE Host Shell, 3 Remotes [BDR, NBA, Rules Engine], Shared Design System, MSAL Auth Broker, API Gateway, Validation Pipeline). Every node is a real focusable interactive element (`<button>` overlay or keyboard-focusable SVG group with `role="button"`, `tabIndex={0}`, `aria-pressed`, arrow-key / Tab navigation, visible `--signal` focus ring). Active node highlights in `--signal` amber; connected data/contract edges highlight in `--trace` cyan (subtle dash animation only when `prefers-reduced-motion` is off; zero SSR `opacity: 0`).
+   - `node-inspector.tsx`: live Blueprint inspector panel showing the selected node's Contract, Shared Dependencies, Auth & RBAC Boundary, and Failure Isolation policy — plus an interactive **"Simulate Remote Failure"** switch (available on remote/service nodes) that turns the failed node `--warn` red, dims only the isolated boundary, and proves host shell + sibling remotes stay `OK` (with an `aria-live="polite"` status announcement!).
+   - `topology-table.tsx`: semantic `<table>` (`<caption>`, `<th scope="col">`) listing every node's boundary, contract, auth policy, and failure mode — fully readable at `360px` (responsive scroll wrapper or stacked cards) and always present in prerendered HTML.
+3. **`/colophon` ("Under the Hood") Visual Panels (`client/src/components/colophon/**`, Contract C9):**
+   - `colophon-content.tsx`: receives `{ stats: BuildStats }` (Contract C5) and renders three Blueprint specification plates:
+     1. **`site-architecture-diagram.tsx`:** Blueprint SVG mapping how `kapilrc.github.io` is engineered (Typed Content Layer → React 19 + Tailwind 4 Blueprint Tokens → Vite 8 Client + SSR Build → Lazy Chunks [`v1`, `#systems`, `⌘K`, `/colophon`] → Async Prerender + `stats.json` → GitHub Actions → GitHub Pages). Zero "built by an agent swarm" copy!
+     2. **`token-specimen.tsx`:** live Blueprint token specimen sheet rendering real swatches backed by CSS vars (`--background`, `--card`, `--line`, `--foreground`, `--muted-foreground`, `--signal`, `--trace`, `--ok`, `--warn`), fluid typography ramp (`Space Grotesk`, `Inter`, `JetBrains Mono`), and Blueprint primitives (`hairline`, `tick-corners`, `eyebrow`, `bg-grid`) — updates instantaneously when toggling Dark / Light themes.
+     3. **`bundle-stats-panel.tsx`:** displays real `BuildStats` from `C5` — initial JS raw & gzip vs `88 kB` gz budget meter, CSS raw & gzip, active Latin font payload, per-chunk table distinguishing `ENTRY` vs `LAZY` chunks, prerendered routes list, and build timestamp.
+4. Post `@shell [ready-to-wire]` when all `lab` and `colophon` components compile cleanly.
+
+**Acceptance 2C:** `npm run typecheck` passes · `#systems` lab nodes selectable via mouse AND keyboard (`Tab` / `Enter` / `Space`), failure-isolation simulation visibly isolates blast radius and announces via `aria-live`, accessible spec table present in prerendered HTML · `/colophon` renders site architecture diagram, live theme-reactive token sheet, and exact build-time `BuildStats` · responsive at `360 / 768 / 1280` with zero horizontal overflow · zero hard-coded hex colors in TSX · zero SSR `opacity: 0` · zero `dangerouslySetInnerHTML` · zero swarm copy or invented claims.
+
+### Sequencing inside Iteration 2
+
+```mermaid
+flowchart LR
+  S1["shell Step 1: C4 showcase-context + C5 build-stats"] --> S2["shell Step 2: perf trims, header switcher, clean footer, async prerender, colophon shell"]
+  S1 --> L["lab: systems-lab.ts + #systems lab + /colophon visuals"]
+  B1["sections Step 1: C1-ext nav/types + freeze showcases/v1"] --> B2["sections Step 2: progressive Reveal, tight v2 Hero, 01..09 indices, #ai section"]
+  B1 --> S2
+  B1 --> L
+  B2 --> W["shell Step 3: wire home.tsx + colophon.tsx, build + verify budget"]
+  L --> W
+  S2 --> W
+  W --> V["verifier: REVIEW-2.md (360/768/1024/1280, v1 & v2, /colophon, no-JS, reduced-motion, bundle gate)"]
+```
+
+### Iteration 2 Definition of Done (for `verifier` → `docs/revamp/REVIEW-2.md`)
+- `npm run typecheck && npm run lint && npm run build` pass with **0 errors and 0 warnings**.
+- **Bundle gate:** initial `v2` JS entry chunk `<= 88 kB` gz (down from `155.22 kB` gz; report exact chunk table); switching to `v1` fetches a separate lazy chunk (verified in DevTools/CDP network log — `v1` chunk NOT requested on `v2` load).
+- **Prerender & no-JS gate:** `client/dist/index.html` and `client/dist/colophon/index.html` both contain full prerendered HTML, `<link rel="preload" as="font" ... space-grotesk-latin ...>`, and **0** SSR `opacity: 0` inline styles on section cards; `client/dist/stats.json` and `sitemap.xml` (including `/colophon`) emitted.
+- **Chrome live checks (dark + light, `360 / 768 / 1024 / 1280`):**
+  - 0 console errors, 0 React hydration warnings, 0 failed requests, 0 horizontal overflow at every breakpoint.
+  - Header shows `PRINCIPAL ARCHITECT`; footer has zero tech-stack credits.
+  - `v2` Hero primary CTAs sit above the `800px` fold on `1280×800`.
+  - Showcase Switcher toggles `v2 ↔ v1`, syncs `?v=1`/`?v=2`, and reloads cleanly on `/?v=1`.
+  - `#systems` Architecture Lab: keyboard-navigable nodes, inspector updates, failure-isolation toggle works + announces, accessible text table present, subtle `/colophon` link works.
+  - `#ai` Agentic Systems section: interactive 4-stage workflow works by keyboard & click, zero swarm copy.
+  - `/colophon` route: renders diagram, live theme-reactive token swatches, and real bundle stats matching `client/dist/stats.json`.
+  - Screenshots saved under `docs/revamp/screenshots/iter-2/` and full report written to `docs/revamp/REVIEW-2.md`.
 
 ## Iteration 3: Case-study deep dives & SEO (coarse)
 - `/work/:slug` routes (prerendered) with the full narrative, an auth-flow sequence diagram (MSAL silent refresh + RBAC) and ADR-style decision records.
@@ -179,11 +401,13 @@ flowchart LR
 
 ---
 
-## Locked user decisions (Iteration 0)
-1. **Positioning & skills:** Broadened beyond "frontend architect" only — highlights **Principal Frontend Architecture** + **Agentic Systems & AI Workflows** (agentic tasks, authoring agent skills, spec-driven development, AI orchestration/validation loops, MCP) + user-confirmed **Backend & Data** skills (**Python, Java [working knowledge], MongoDB, Firebase, Firestore**, alongside React, Next.js, TypeScript, Node.js). Zero invented employers/numbers.
-2. **Contact & privacy:** Open to **both full-time roles and consulting/freelance inquiries**. **Public phone number removed completely** (omitted from `Profile`, `PROFILE`, UI, and JSON-LD).
-3. **Case-study metrics:** Ship qualitative outcomes in Iteration 1 (`outcomesPending: true`); user will supply real metrics in Iteration 2/3.
-4. **"Built by an agent swarm" story:** **No** — removed. AI pillar and Iteration 2 `#ai` section focus on general agentic engineering, custom agent skills, spec-driven development, MCP, and validation loops.
-5. **Dates & deploy:** **Résumé PDF dates are canonical**; auto-deploy branch is **`master`**.
+## Locked user decisions (Iteration 0 & Iteration 2)
+1. **Positioning & skills (It. 0):** Broadened beyond "frontend architect" only — highlights **Principal Frontend Architecture** + **Agentic Systems & AI Workflows** (agentic tasks, authoring agent skills, spec-driven development, AI orchestration/validation loops, MCP) + user-confirmed **Backend & Data** skills (**Python, Java [working knowledge], MongoDB, Firebase, Firestore**, alongside React, Next.js, TypeScript, Node.js). Zero invented employers/numbers.
+2. **Contact & privacy (It. 0):** Open to **both full-time roles and consulting/freelance inquiries**. **Public phone number removed completely** (omitted from `Profile`, `PROFILE`, UI, and JSON-LD).
+3. **Case-study metrics (It. 0):** Ship qualitative outcomes in Iteration 1–2 (`outcomesPending: true`); user will supply real metrics in Iteration 2/3.
+4. **"Built by an agent swarm" story (It. 0):** **No** — removed. AI pillar and `#ai` section focus on general agentic engineering, custom agent skills, spec-driven development, MCP, and validation loops.
+5. **Dates & deploy (It. 0):** **Résumé PDF dates are canonical**; auto-deploy branch is **`master`**.
+6. **Header & Footer polish (It. 2):** Brand subtitle changed from `REV 4.0 // ARCH` → **`PRINCIPAL ARCHITECT`**. Tech-stack credits removed from `site-footer.tsx`; `/colophon` surfaced via `⌘K` and inside `#systems` Architecture Lab.
+7. **v1 / v2 Showcase Switcher (It. 2):** Header dropdown compares frozen Iteration 1 (`v1 · Blueprint Dossier`, lazy-loaded with `0 kB` cost on `v2`) vs Iteration 2 (`v2 · Interactive`, default prerendered at `/`), synced via `?v=1`/`?v=2` and sharing the single `client/src/data/*` source of truth.
 
-*Deferred for later iterations:* real case-study metrics (Iteration 2/3), optional privacy-friendly analytics (Iteration 6).
+*Deferred for later iterations:* real case-study metrics & cert metadata (`REVIEW-1.md` §6), optional privacy-friendly analytics (Iteration 6).

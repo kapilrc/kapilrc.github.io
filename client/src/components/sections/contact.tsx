@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { m, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { PROFILE } from '@/data';
 import { useToast } from '@/hooks/use-toast';
 import Section from '@/components/layout/section';
+import Reveal from '@/components/sections/reveal';
 
 export default function Contact() {
-  const prefersReduced = useReducedMotion();
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,19 +43,12 @@ export default function Contact() {
   return (
     <Section
       id="contact"
-      index="07"
+      index="09"
       eyebrow="CONTACT"
       title="Let's architect your next platform"
       lede="Whether you are scaling a micro-frontend platform, modernizing full-stack delivery, or introducing spec-driven agentic engineering workflows — let's talk."
     >
-      <m.div
-        initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-        animate={prefersReduced ? { opacity: 1, y: 0 } : undefined}
-        whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={prefersReduced ? { duration: 0 } : { duration: 0.3, ease: 'easeOut' }}
-        className="hairline tick-corners rounded-[var(--radius)] bg-card/90 p-6 sm:p-8"
-      >
+      <Reveal className="hairline tick-corners rounded-[var(--radius)] bg-card/90 p-6 sm:p-8">
         {/* Availability callout */}
         {PROFILE.availability ? (
           <div className="mb-8 flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
@@ -194,7 +186,7 @@ export default function Contact() {
             </a>
           </div>
         </div>
-      </m.div>
+      </Reveal>
     </Section>
   );
 }

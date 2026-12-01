@@ -1,27 +1,27 @@
-import { m, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 
 interface EdgeSpec {
   id: string;
   d: string;
   tone: 'trace' | 'signal' | 'line';
   dashed?: boolean;
-  delay: number;
+  delayMs: number;
 }
 
 const EDGES: EdgeSpec[] = [
   // Host Shell -> 3 Remotes
-  { id: 'host-r1', d: 'M 176 112 L 176 138 L 96 138 L 96 162', tone: 'trace', delay: 0.1 },
-  { id: 'host-r2', d: 'M 270 112 L 270 162', tone: 'trace', delay: 0.16 },
-  { id: 'host-r3', d: 'M 364 112 L 364 138 L 444 138 L 444 162', tone: 'trace', delay: 0.22 },
+  { id: 'host-r1', d: 'M 176 112 L 176 138 L 96 138 L 96 162', tone: 'trace', delayMs: 80 },
+  { id: 'host-r2', d: 'M 270 112 L 270 162', tone: 'trace', delayMs: 140 },
+  { id: 'host-r3', d: 'M 364 112 L 364 138 L 444 138 L 444 162', tone: 'trace', delayMs: 200 },
   // Remotes -> Design System
-  { id: 'ds-r1', d: 'M 96 224 L 96 248', tone: 'line', dashed: true, delay: 0.28 },
-  { id: 'ds-r2', d: 'M 224 224 L 224 248', tone: 'line', dashed: true, delay: 0.32 },
+  { id: 'ds-r1', d: 'M 96 224 L 96 248', tone: 'line', dashed: true, delayMs: 260 },
+  { id: 'ds-r2', d: 'M 224 224 L 224 248', tone: 'line', dashed: true, delayMs: 300 },
   // Remotes -> API Gateway
-  { id: 'api-r2', d: 'M 316 224 L 316 248', tone: 'trace', delay: 0.36 },
-  { id: 'api-r3', d: 'M 444 224 L 444 248', tone: 'trace', delay: 0.4 },
+  { id: 'api-r2', d: 'M 316 224 L 316 248', tone: 'trace', delayMs: 340 },
+  { id: 'api-r3', d: 'M 444 224 L 444 248', tone: 'trace', delayMs: 380 },
   // Design System & API Gateway -> Agentic / AI Pipeline
-  { id: 'ds-ai', d: 'M 156 316 L 156 340', tone: 'signal', delay: 0.46 },
-  { id: 'api-ai', d: 'M 384 316 L 384 340', tone: 'signal', delay: 0.5 },
+  { id: 'ds-ai', d: 'M 156 316 L 156 340', tone: 'signal', delayMs: 440 },
+  { id: 'api-ai', d: 'M 384 316 L 384 340', tone: 'signal', delayMs: 480 },
 ];
 
 const STROKE_CLASS: Record<EdgeSpec['tone'], string> = {
@@ -31,12 +31,48 @@ const STROKE_CLASS: Record<EdgeSpec['tone'], string> = {
 };
 
 export default function HeroSchematic() {
-  const prefersReduced = useReducedMotion();
+  const svgRef = useRef<SVGSVGElement | null>(null);
 
-  const pathInitial = prefersReduced ? false : { pathLength: 0, opacity: 0.2 };
-  const pathAnimate = { pathLength: 1, opacity: 1 };
-  const nodeInitial = prefersReduced ? false : { opacity: 0 };
-  const nodeAnimate = { opacity: 1 };
+  // Client-only progressive stroke draw (zero SSR opacity:0, instant when reduced motion is preferred)
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (
+      !svg ||
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof Element.prototype.animate !== 'function'
+    ) {
+      return;
+    }
+
+    const animations: Animation[] = [];
+    const paths = svg.querySelectorAll<SVGPathElement>('path[data-edge-delay]');
+
+    paths.forEach((path) => {
+      const delay = Number(path.dataset.edgeDelay ?? '0');
+      const isDashed = path.dataset.edgeDashed === 'true';
+
+      const keyframes: Keyframe[] = isDashed
+        ? [{ opacity: 0.15 }, { opacity: 1 }]
+        : [
+            { strokeDasharray: '1', strokeDashoffset: '1', opacity: 0.25 },
+            { strokeDasharray: '1', strokeDashoffset: '0', opacity: 1 },
+          ];
+
+      animations.push(
+        path.animate(keyframes, {
+          duration: 620,
+          delay,
+          easing: 'ease-out',
+          fill: 'backwards',
+        }),
+      );
+    });
+
+    return () => {
+      animations.forEach((animation) => animation.cancel());
+    };
+  }, []);
 
   return (
     <figure className="hairline tick-corners relative rounded-[var(--radius)] bg-card/85 p-3 sm:p-4">
@@ -46,6 +82,7 @@ export default function HeroSchematic() {
       </div>
 
       <svg
+        ref={svgRef}
         viewBox="0 0 540 420"
         aria-hidden="true"
         focusable="false"
@@ -63,31 +100,23 @@ export default function HeroSchematic() {
           <line x1="530" y1="408" x2="530" y2="396" />
         </g>
 
-        {/* Animated routing connectors */}
+        {/* Progressive routing connectors */}
         <g fill="none" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter">
           {EDGES.map((edge) => (
-            <m.path
+            <path
               key={edge.id}
               d={edge.d}
+              pathLength={edge.dashed ? undefined : 1}
+              data-edge-delay={edge.delayMs}
+              data-edge-dashed={edge.dashed ? 'true' : 'false'}
               className={STROKE_CLASS[edge.tone]}
               strokeDasharray={edge.dashed ? '4 4' : undefined}
-              initial={pathInitial}
-              animate={pathAnimate}
-              transition={
-                prefersReduced
-                  ? { duration: 0 }
-                  : { duration: 0.65, delay: edge.delay, ease: 'easeOut' }
-              }
             />
           ))}
         </g>
 
         {/* NODE 01: Host Shell */}
-        <m.g
-          initial={nodeInitial}
-          animate={nodeAnimate}
-          transition={prefersReduced ? { duration: 0 } : { duration: 0.35, delay: 0.05 }}
-        >
+        <g>
           <rect
             x="96"
             y="34"
@@ -120,21 +149,13 @@ export default function HeroSchematic() {
           >
             Micro-Frontend Container
           </text>
-          <text
-            x="110"
-            y="96"
-            className="fill-muted-foreground font-mono text-[10px]"
-          >
+          <text x="110" y="96" className="fill-muted-foreground font-mono text-[10px]">
             Vite / Webpack Module Federation · Dynamic Remotes
           </text>
-        </m.g>
+        </g>
 
         {/* NODE 02: Remote A (BDR) */}
-        <m.g
-          initial={nodeInitial}
-          animate={nodeAnimate}
-          transition={prefersReduced ? { duration: 0 } : { duration: 0.35, delay: 0.25 }}
-        >
+        <g>
           <rect
             x="18"
             y="162"
@@ -157,14 +178,10 @@ export default function HeroSchematic() {
           <text x="28" y="213" className="fill-muted-foreground font-mono text-[9px]">
             CSS Isolation · MFE
           </text>
-        </m.g>
+        </g>
 
         {/* NODE 03: Remote B (NBA) */}
-        <m.g
-          initial={nodeInitial}
-          animate={nodeAnimate}
-          transition={prefersReduced ? { duration: 0 } : { duration: 0.35, delay: 0.3 }}
-        >
+        <g>
           <rect
             x="192"
             y="162"
@@ -187,14 +204,10 @@ export default function HeroSchematic() {
           <text x="202" y="213" className="fill-muted-foreground font-mono text-[9px]">
             React · Query · State
           </text>
-        </m.g>
+        </g>
 
         {/* NODE 04: Remote C (Rules Engine) */}
-        <m.g
-          initial={nodeInitial}
-          animate={nodeAnimate}
-          transition={prefersReduced ? { duration: 0 } : { duration: 0.35, delay: 0.35 }}
-        >
+        <g>
           <rect
             x="366"
             y="162"
@@ -217,14 +230,10 @@ export default function HeroSchematic() {
           <text x="376" y="213" className="fill-muted-foreground font-mono text-[9px]">
             Async Load · TDD
           </text>
-        </m.g>
+        </g>
 
         {/* NODE 05: Design System */}
-        <m.g
-          initial={nodeInitial}
-          animate={nodeAnimate}
-          transition={prefersReduced ? { duration: 0 } : { duration: 0.35, delay: 0.45 }}
-        >
+        <g>
           <rect
             x="54"
             y="248"
@@ -251,14 +260,10 @@ export default function HeroSchematic() {
           <text x="68" y="303" className="fill-muted-foreground font-mono text-[9.5px]">
             Tokens · Primitives · A11y
           </text>
-        </m.g>
+        </g>
 
         {/* NODE 06: API Gateway */}
-        <m.g
-          initial={nodeInitial}
-          animate={nodeAnimate}
-          transition={prefersReduced ? { duration: 0 } : { duration: 0.35, delay: 0.5 }}
-        >
+        <g>
           <rect
             x="282"
             y="248"
@@ -281,14 +286,10 @@ export default function HeroSchematic() {
           <text x="296" y="303" className="fill-muted-foreground font-mono text-[9.5px]">
             Node · Python · GraphQL · REST
           </text>
-        </m.g>
+        </g>
 
         {/* NODE 07: Agentic / AI Pipeline */}
-        <m.g
-          initial={nodeInitial}
-          animate={nodeAnimate}
-          transition={prefersReduced ? { duration: 0 } : { duration: 0.35, delay: 0.6 }}
-        >
+        <g>
           <rect
             x="66"
             y="340"
@@ -309,14 +310,10 @@ export default function HeroSchematic() {
           <text x="82" y="384" className="fill-foreground font-mono text-[9.5px]">
             Specs → Custom Skills → MCP Tools → Validation Loops
           </text>
-        </m.g>
+        </g>
 
         {/* Junction dots rendered above node borders for clean terminal visibility */}
-        <m.g
-          initial={nodeInitial}
-          animate={nodeAnimate}
-          transition={prefersReduced ? { duration: 0 } : { duration: 0.4, delay: 0.5 }}
-        >
+        <g>
           <circle cx="176" cy="112" r="3" className="fill-trace" />
           <circle cx="270" cy="112" r="3" className="fill-trace" />
           <circle cx="364" cy="112" r="3" className="fill-trace" />
@@ -325,12 +322,17 @@ export default function HeroSchematic() {
           <circle cx="444" cy="162" r="3" className="fill-trace" />
           <circle cx="156" cy="340" r="3" className="fill-signal" />
           <circle cx="384" cy="340" r="3" className="fill-signal" />
-        </m.g>
+        </g>
       </svg>
 
       <div className="mt-2 flex items-center justify-between border-t border-line pt-2 font-mono text-[10.5px] text-muted-foreground">
         <span>BOUNDARIES: ISOLATED</span>
-        <span>STATUS: VERIFIED</span>
+        <a
+          href="#systems"
+          className="text-trace transition-colors hover:text-signal"
+        >
+          OPEN INTERACTIVE LAB →
+        </a>
       </div>
 
       <figcaption className="sr-only">

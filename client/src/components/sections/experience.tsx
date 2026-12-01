@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { m, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, ChevronDown, MapPin } from 'lucide-react';
 import { CASE_STUDIES, EXPERIENCE, PROFILE } from '@/data';
 import Section from '@/components/layout/section';
+import Reveal from '@/components/sections/reveal';
 import { cn } from '@/lib/utils';
 
 const MONTH_NAMES = [
@@ -35,7 +35,6 @@ const CASE_STUDY_TITLE_MAP: Record<string, string> = Object.fromEntries(
 );
 
 export default function Experience() {
-  const prefersReduced = useReducedMotion();
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     EXPERIENCE.forEach((role) => {
@@ -57,7 +56,7 @@ export default function Experience() {
   return (
     <Section
       id="experience"
-      index="04"
+      index="06"
       eyebrow="EXPERIENCE"
       title="Career timeline"
       lede={`${PROFILE.yearsExperience}+ years progressing from full-stack web engineering to principal architecture across enterprise platforms.`}
@@ -83,17 +82,10 @@ export default function Experience() {
           const rangeLabel = `${formatYearMonth(role.start)} — ${formatYearMonth(role.end)}`;
 
           return (
-            <m.li
+            <Reveal
               key={roleKey}
-              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-              animate={prefersReduced ? { opacity: 1, y: 0 } : undefined}
-              whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={
-                prefersReduced
-                  ? { duration: 0 }
-                  : { duration: 0.28, delay: Math.min(idx * 0.04, 0.2), ease: 'easeOut' }
-              }
+              as="li"
+              delayMs={Math.min(idx * 40, 200)}
               className="relative"
             >
               {/* Architectural timeline node */}
@@ -235,7 +227,7 @@ export default function Experience() {
                   </div>
                 </div>
               </article>
-            </m.li>
+            </Reveal>
           );
         })}
       </ol>

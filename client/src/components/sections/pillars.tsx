@@ -1,4 +1,3 @@
-import { m, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   Blocks,
@@ -11,6 +10,7 @@ import {
 } from 'lucide-react';
 import { PILLARS } from '@/data';
 import Section from '@/components/layout/section';
+import Reveal from '@/components/sections/reveal';
 
 const PILLAR_ICONS: Record<string, LucideIcon> = {
   Blocks,
@@ -22,8 +22,6 @@ const PILLAR_ICONS: Record<string, LucideIcon> = {
 };
 
 export default function Pillars() {
-  const prefersReduced = useReducedMotion();
-
   return (
     <Section
       id="pillars"
@@ -38,17 +36,10 @@ export default function Pillars() {
           const code = `P-0${idx + 1}`;
 
           return (
-            <m.article
+            <Reveal
               key={pillar.id}
-              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-              animate={prefersReduced ? { opacity: 1, y: 0 } : undefined}
-              whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={
-                prefersReduced
-                  ? { duration: 0 }
-                  : { duration: 0.28, delay: Math.min(idx * 0.05, 0.25), ease: 'easeOut' }
-              }
+              as="article"
+              delayMs={Math.min(idx * 45, 225)}
               className="hairline tick-corners flex flex-col justify-between rounded-[var(--radius)] bg-card/90 p-6 transition-colors hover:border-trace/70"
             >
               <div>
@@ -93,7 +84,7 @@ export default function Pillars() {
                   </a>
                 </div>
               ) : null}
-            </m.article>
+            </Reveal>
           );
         })}
       </div>

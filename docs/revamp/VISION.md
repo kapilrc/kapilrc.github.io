@@ -1,6 +1,6 @@
 # kapilrc.github.io — v4 Revamp Vision
 
-> Status: iteration 0 (locked after user review). Owner: strategist. Source of truth for *why* and *what*; see [ROADMAP.md](./ROADMAP.md) for *when* and *who*.
+> Status: iteration 1 complete; iteration 2 planned (recursive update after `REVIEW-1.md` + user decisions). Owner: strategist. Source of truth for *why* and *what*; see [ROADMAP.md](./ROADMAP.md) for *when* and *who*.
 > Rule: **never invent employers, numbers, clients or claims.** Everything below is sourced from `client/src/data/index.ts`, the resume PDF (`client/public/Kapil_Choudhari_TechArch_JS_React_Node.pdf`), or explicit user confirmations. Remaining items awaiting user input are tagged **[ASK USER]**.
 
 ---
@@ -87,23 +87,27 @@ One bold direction: **the site looks like an architect's working drawing** — p
 Single long page (deep-linkable `#anchors`) + a few routes (wouter is installed). Routes are **prerendered to static HTML at build** (SEO, no-JS content) with a `404.html`, so GitHub Pages serves them directly.
 
 ```
-/                      Home
-  #top        Hero — name, positioning line, role/location, CTAs (Case studies · Résumé · Contact), animated schematic
+/                      Home (v2 Interactive default, prerendered; ?v=1 switches to frozen Iteration 1 Blueprint Dossier)
+  #top        Hero — name, positioning line, role/location, availability, above-the-fold CTAs (Case studies · Résumé · Contact), animated schematic
   #pillars    What Kapil architects — 6 pillar cards (MFE/systems, agentic AI, full-stack/backend/data, design systems/perf, security/identity, DX/delivery), each linking to proof
   #work       Case studies (4): Admin Shell MFE · DEI Synergy (CMS-driven UI) · SES portal (MSAL) · Toca (BLE + mobile + Firebase)
-              card = Context → Problem → Architecture (diagram) → Decisions/trade-offs → Outcome (qualitative in It. 1; metrics in It. 2/3) → Stack
-  #systems    Interactive architecture lab — MFE host/remotes diagram (iteration 2), auth flow (iteration 3)
+              card = Context → Problem → Architecture → Decisions/trade-offs → Outcome (qualitative in It. 1–2; metrics in It. 2/3) → Stack
+  #systems    Interactive Architecture Lab (lazy-loaded, Iteration 2) — clickable MFE Host/Remotes + Design System + API Gateway + MSAL Auth + Agentic Pipeline canvas, inspectable side panel (contracts, shared deps, MSAL RBAC, failure-isolation blast-radius simulation), keyboard nav, accessible text-table fallback, and link to /colophon
+  #ai         Agentic Systems & AI Engineering (Iteration 2) — interactive workflow showcase covering spec-driven development, authoring custom agent skills, MCP server integration, and autonomous validation loops (strictly real practice; no "built by a swarm" meta-story)
   #experience Timeline 2010 → now (condensed, expandable per role; resume PDF dates canonical)
   #toolbox    Skills matrix grouped across frontend/architecture, agentic AI workflows, backend & data (Python, Java working knowledge, MongoDB, Firebase, Firestore, Node), security, DevOps/QA, and leadership (not a tag cloud)
-  #ai         Agentic systems & AI engineering — agentic tasks, authoring custom agent skills, spec-driven development, MCP integrations, autonomous validation loops (iteration 2; no "built by a swarm" meta-story)
   #credentials Certifications · Awards · Education
   #contact    Email, LinkedIn, GitHub, résumé, availability (open to full-time roles & consulting/freelance; no public phone number)
 /work/:slug            Case-study deep dive (iteration 3+)
-/colophon              "How this site is built" — stack, architecture diagram of the site, token sheet, bundle + Lighthouse stats (iteration 2)
+/colophon              "Under the Hood" (prerendered, Iteration 2) — site architecture diagram, live Blueprint token specimen sheet (dark & light), and real build-time bundle stats (raw & gzip JS/CSS/font breakdown)
 *                      404 in Blueprint style
 ```
 
-**Global UI**: sticky slim header (logo mark "KC", section links, ⌘K button, theme toggle); **command palette** (cmdk via `components/ui/command.tsx`) — jump to section, open case study, copy email, download résumé, toggle theme, view source; skip-to-content link; footer with "Built with …" + last-updated.
+**Global UI**:
+- Sticky slim header: `KC` brand mark + `PRINCIPAL ARCHITECT` subtitle, concise primary section links, accessible **Showcase Switcher** dropdown (`v2 · Interactive` vs `v1 · Blueprint Dossier`, synced with `?v=2` / `?v=1`), `⌘K` button, theme toggle, and mobile drawer (`Sheet`).
+- **Command palette** (lazy-mounted `cmdk` on first open): jump to section (reflecting active `v1`/`v2` sections), open case study, switch showcase (`v1`/`v2`), open `/colophon` ("Under the Hood"), copy email, download résumé, open LinkedIn/GitHub, toggle theme.
+- Skip-to-content link.
+- **Clean footer**: copyright, location, and direct links (Email, LinkedIn, GitHub, Résumé, Back to top) — **no tech-stack credits in the footer** (`/colophon` is surfaced via `⌘K` and inside `#systems` Architecture Lab).
 
 ## 6. Hygiene found during audit (to fix along the way)
 
@@ -118,7 +122,8 @@ Single long page (deep-linkable `#anchors`) + a few routes (wouter is installed)
 ## 7. Success criteria for v4 (whole revamp)
 
 - Lighthouse (mobile) ≥ 95 Performance / 100 Accessibility / 100 Best Practices / 100 SEO.
-- Initial JS ≤ 80 KB gzip (baseline today: 96 KB, see TECH_AUDIT.md); LCP < 2.0 s on 4G emulation; CLS < 0.05.
+- Initial JS `<= 88 kB` gzip in Iteration 2 (stretch `<= 80 kB` gzip; down from `155.22 kB` gz in Iteration 1, with React 19 runtime floor at ~66 kB gz — see `REVIEW-1.md` §5); LCP < 2.0 s on 4G emulation; CLS < 0.05.
+- Progressive enhancement: zero SSR `opacity: 0` inline styles on below-the-fold cards (prerendered HTML 100% readable even with JS disabled).
 - Fully keyboard navigable; visible focus; AA contrast both themes; reduced-motion honoured.
 - A CTO landing cold can name 3 things Kapil architected within 60 s.
 - Zero fabricated facts.
