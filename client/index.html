@@ -1,30 +1,109 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kapil Choudhari - Frontend Architect</title>
+    <title>
+      Kapil Choudhari — Principal Technical Architect | Web Platforms, Full-Stack &amp; Agentic Systems
+    </title>
     <meta
       name="description"
-      content="Frontend Architect with 14+ years of experience in React, Next.js, TypeScript, and modern web technologies. Expert in building scalable web applications and leading development teams."
+      content="Principal Technical Architect with 14+ years of experience architecting scalable web platforms, micro-frontends, full-stack systems, and spec-driven agentic AI workflows. Based in Pune, India (Remote)."
     />
     <link rel="canonical" href="https://kapilrc.github.io/" />
-    <meta property="og:title" content="Kapil Choudhari - Frontend Architect" />
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F6F4EE" media="(prefers-color-scheme: light)" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kapilrc.github.io/" />
+    <meta
+      property="og:title"
+      content="Kapil Choudhari — Principal Technical Architect"
+    />
     <meta
       property="og:description"
-      content="Frontend Architect with 14+ years of experience in React, Next.js, TypeScript, and modern web technologies"
+      content="Principal Technical Architect with 14+ years of experience designing scalable web platforms, micro-frontends, full-stack systems, and spec-driven agentic AI workflows."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://kapilrc.github.io/og-image.png" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Kapil Choudhari — Principal Technical Architect"
+    />
+    <meta
+      name="twitter:description"
+      content="Principal Technical Architect with 14+ years of experience designing scalable web platforms, micro-frontends, full-stack systems, and spec-driven agentic AI workflows."
+    />
+    <meta name="twitter:image" content="https://kapilrc.github.io/og-image.png" />
+
+    <!-- Icons & Manifest -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+
+    <!-- Inline no-flash theme initialization (default: dark Blueprint) -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored === 'light' || stored === 'dark' ? stored : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(theme);
+        } catch {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+
+    <!-- Structured data (verified facts only) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Kapil Choudhari",
+        "jobTitle": "Principal Technical Architect",
+        "description": "Principal Technical Architect with 14+ years of experience designing scalable web platforms, micro-frontend architectures, full-stack systems, and spec-driven agentic AI workflows.",
+        "url": "https://kapilrc.github.io/",
+        "email": "mailto:kapilrc@gmail.com",
+        "image": "https://kapilrc.github.io/kapil-avatar.png",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Pune",
+          "addressCountry": "IN"
+        },
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Tech Mahindra (BORN XDS)"
+        },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Datta Meghe College of Engineering, Mumbai"
+        },
+        "sameAs": [
+          "https://www.linkedin.com/in/kapilchoudhari/",
+          "https://github.com/kapilrc"
+        ],
+        "knowsAbout": [
+          "Micro-Frontends",
+          "Module Federation",
+          "React",
+          "Next.js",
+          "TypeScript",
+          "Node.js",
+          "Python",
+          "Design Systems",
+          "Agentic AI Workflows",
+          "Model Context Protocol",
+          "Enterprise Identity and Security"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"><!--app-html--></div>

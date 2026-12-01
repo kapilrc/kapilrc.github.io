@@ -5,11 +5,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
 
+  /* Blueprint semantic color tokens (Contract C3) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -29,10 +30,31 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-text: var(--text);
-  --color-highlight: var(--highlight);
 
-  --font-inter: "Inter", sans-serif;
+  --color-line: var(--line);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-trace: var(--trace);
+  --color-trace-foreground: var(--trace-foreground);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+
+  /* Blueprint typography */
+  --font-display:
+    "Space Grotesk Variable", ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  --font-sans:
+    "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Fluid type scale */
+  --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.75rem);
+  --text-section: clamp(1.75rem, 1.25rem + 1.8vw, 2.75rem);
+  --text-subhead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -56,53 +78,144 @@
   }
 }
 
+/*
+ * Blueprint palette — Light ("Drafting paper")
+ * All foreground/accent pairs verified >= WCAG AA (4.5:1) against background & card.
+ */
 :root {
-  --background: hsl(0, 0%, 98%);
-  --foreground: hsl(210, 11%, 15%);
-  --muted: hsl(210, 40%, 94%);
-  --muted-foreground: hsl(215, 16%, 47%);
-  --popover: hsl(0, 0%, 98%);
-  --popover-foreground: hsl(210, 11%, 15%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(210, 11%, 15%);
-  --border: hsl(214, 32%, 91%);
-  --input: hsl(214, 32%, 91%);
-  --primary: hsl(210, 13%, 4%);
-  --primary-foreground: hsl(0, 0%, 98%);
-  --secondary: hsl(210, 40%, 96%);
-  --secondary-foreground: hsl(222, 84%, 5%);
-  --accent: hsl(242, 77%, 65%);
-  --accent-foreground: hsl(0, 0%, 98%);
-  --destructive: hsl(0, 84%, 60%);
-  --destructive-foreground: hsl(60, 9%, 98%);
-  --ring: hsl(210, 13%, 4%);
-  --radius: 0.5rem;
-  --text: hsl(210, 11%, 15%);
-  --highlight: hsl(151, 83%, 36%);
+  --ink: hsl(220, 49%, 8.4%);
+  --paper: hsl(45, 31%, 95%);
+
+  --background: var(--paper); /* #F6F4EE */
+  --foreground: hsl(222, 40%, 12%); /* #121A2B — 15.8:1 on bg */
+  --card: hsl(45, 33%, 98%); /* #FCFAF6 */
+  --card-foreground: hsl(222, 40%, 12%);
+  --popover: hsl(45, 33%, 98%);
+  --popover-foreground: hsl(222, 40%, 12%);
+
+  --line: hsl(215, 25%, 80%);
+  --grid-line: rgba(30, 58, 95, 0.06);
+  --tick-color: hsl(215, 28%, 55%);
+
+  --muted: hsl(45, 22%, 90%);
+  --muted-foreground: hsl(215, 22%, 36%); /* #485870 — 6.5:1 on bg */
+
+  /* Darker amber & cyan for WCAG AA contrast on warm drafting paper */
+  --signal: hsl(32, 92%, 32%); /* #9D5707 — 5.05:1 on bg */
+  --signal-foreground: hsl(45, 33%, 98%); /* 5.36:1 on signal */
+  --trace: hsl(195, 85%, 27%); /* #0A627F — 6.22:1 on bg */
+  --trace-foreground: hsl(45, 33%, 98%);
+
+  --ok: hsl(152, 68%, 26%); /* #156F45 — 5.60:1 on bg */
+  --warn: hsl(0, 72%, 42%); /* #B81E1E — 5.88:1 on bg */
+
+  /* Remapped shadcn semantic variables */
+  --primary: var(--signal);
+  --primary-foreground: var(--signal-foreground);
+  --secondary: hsl(45, 22%, 90%);
+  --secondary-foreground: hsl(222, 40%, 12%);
+  --accent: hsl(45, 24%, 88%);
+  --accent-foreground: hsl(222, 40%, 12%);
+  --destructive: var(--warn);
+  --destructive-foreground: hsl(45, 33%, 98%);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--signal);
+
+  --radius: 0.375rem; /* 6px square-ish Blueprint corners */
 }
 
+/*
+ * Blueprint palette — Dark (default: deep ink navy)
+ * All foreground/accent pairs verified >= WCAG AA (4.5:1) against background & card.
+ */
 .dark {
-  --background: hsl(210, 13%, 4%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(217, 32%, 17%);
-  --muted-foreground: hsl(215, 20%, 65%);
-  --popover: hsl(210, 13%, 4%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(217, 32%, 17%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(217, 32%, 17%);
-  --input: hsl(217, 32%, 17%);
-  --primary: hsl(210, 40%, 98%);
-  --primary-foreground: hsl(222, 84%, 5%);
-  --secondary: hsl(217, 32%, 12%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(242, 77%, 65%);
-  --accent-foreground: hsl(0, 0%, 98%);
-  --destructive: hsl(0, 62%, 30%);
-  --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(212, 12%, 84%);
-  --text: hsl(0, 0%, 98%);
-  --highlight: hsl(151, 83%, 36%);
+  --background: var(--ink); /* #0B1220 */
+  --foreground: hsl(210, 20%, 92%); /* #E7EBEF — 15.4:1 on bg */
+  --card: hsl(220, 42%, 11%); /* #101928 */
+  --card-foreground: hsl(210, 20%, 92%);
+  --popover: hsl(220, 44%, 10%);
+  --popover-foreground: hsl(210, 20%, 92%);
+
+  --line: hsl(215, 30%, 22%);
+  --grid-line: rgba(148, 179, 214, 0.055);
+  --tick-color: hsl(215, 30%, 42%);
+
+  --muted: hsl(220, 34%, 15%);
+  --muted-foreground: hsl(215, 18%, 66%); /* #99A6B8 — 7.4:1 on bg */
+
+  --signal: hsl(38, 95%, 55%); /* #F9A91F — 9.5:1 on bg */
+  --signal-foreground: hsl(220, 49%, 8.4%); /* 9.5:1 on signal */
+  --trace: hsl(190, 80%, 55%); /* #30C9E8 — 9.4:1 on bg */
+  --trace-foreground: hsl(220, 49%, 8.4%);
+
+  --ok: hsl(150, 60%, 48%); /* #31C47A — 8.2:1 on bg */
+  --warn: hsl(0, 75%, 65%); /* #E96363 — 5.7:1 on bg */
+
+  /* Remapped shadcn semantic variables */
+  --primary: var(--signal);
+  --primary-foreground: var(--signal-foreground);
+  --secondary: hsl(220, 34%, 15%);
+  --secondary-foreground: hsl(210, 20%, 92%);
+  --accent: hsl(220, 32%, 17%);
+  --accent-foreground: hsl(210, 20%, 92%);
+  --destructive: var(--warn);
+  --destructive-foreground: hsl(220, 49%, 8.4%);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--signal);
+}
+
+/* Blueprint utilities (Contract C3) */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@utility hairline {
+  border: 1px solid var(--line);
+}
+
+@utility tick-corners {
+  background-image:
+    linear-gradient(to right, var(--tick-color), var(--tick-color)),
+    linear-gradient(to bottom, var(--tick-color), var(--tick-color)),
+    linear-gradient(to left, var(--tick-color), var(--tick-color)),
+    linear-gradient(to bottom, var(--tick-color), var(--tick-color)),
+    linear-gradient(to right, var(--tick-color), var(--tick-color)),
+    linear-gradient(to top, var(--tick-color), var(--tick-color)),
+    linear-gradient(to left, var(--tick-color), var(--tick-color)),
+    linear-gradient(to top, var(--tick-color), var(--tick-color));
+  background-position:
+    top left,
+    top left,
+    top right,
+    top right,
+    bottom left,
+    bottom left,
+    bottom right,
+    bottom right;
+  background-size:
+    8px 1px,
+    1px 8px,
+    8px 1px,
+    1px 8px,
+    8px 1px,
+    1px 8px,
+    8px 1px,
+    1px 8px;
+  background-repeat: no-repeat;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 500;
 }
 
 @layer base {
@@ -110,80 +223,23 @@
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-background font-inter text-foreground antialiased;
+    @apply bg-background font-sans text-foreground antialiased selection:bg-signal/25 selection:text-foreground;
   }
 
-  /* Smooth theme transitions */
-  * {
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease,
-      border-color 0.3s ease;
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
   }
-}
-
-@layer components {
-  .animate-fade-in {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: all 0.8s ease-out;
-  }
-
-  .animate-fade-in.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .floating-card {
-    transition: all 0.3s ease;
-  }
-
-  .floating-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(99, 102, 241, 0.1);
-  }
-
-  .dark .floating-card:hover {
-    box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
-  }
-
-  .skill-tag {
-    transition: all 0.3s ease;
-  }
-
-  .skill-tag:hover {
-    transform: scale(1.05);
-    background: linear-gradient(135deg, hsl(242, 77%, 65%), hsl(151, 83%, 36%));
-    color: white;
-  }
-
-  .navbar-blur {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  .animate-float {
-    animation: float 3s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  .animate-stagger {
-    animation-delay: var(--stagger-delay, 0s);
-  }
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 /* Custom scrollbar */
@@ -192,14 +248,28 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--muted);
+  background: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--accent);
+  background: var(--line);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--accent) 80%, transparent);
+  background: var(--signal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

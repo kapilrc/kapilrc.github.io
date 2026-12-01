@@ -1,6 +1,6 @@
 import type { Certification, Education } from './types';
 
-export const CERTIFICATIONS_V4: Certification[] = [
+export const CERTIFICATIONS: Certification[] = [
   {
     id: 'claude-code-agentic',
     title: 'Claude Code — Agentic Coding',

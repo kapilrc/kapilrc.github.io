@@ -1,25 +1,62 @@
-import Navigation from '@/components/navigation';
-import HeroSection from '@/components/sections/hero';
-import ContactBar from '@/components/sections/contact-bar';
-import AboutSection from '@/components/sections/about';
-import SkillsSection from '@/components/sections/skills';
-import ExperienceSection from '@/components/sections/experience';
-import CertificationsSection from '@/components/sections/certifications';
-import ProfilesSection from '@/components/sections/profiles';
-import Footer from '@/components/sections/footer';
+import { useCallback, useRef, useState } from 'react';
+import type React from 'react';
+import CommandPalette from '@/components/command-palette';
+import SiteFooter from '@/components/layout/site-footer';
+import SiteHeader from '@/components/layout/site-header';
+import SkipLink from '@/components/layout/skip-link';
+import CaseStudies from '@/components/sections/case-studies';
+import Contact from '@/components/sections/contact';
+import Credentials from '@/components/sections/credentials';
+import Experience from '@/components/sections/experience';
+import Hero from '@/components/sections/hero';
+import Pillars from '@/components/sections/pillars';
+import Toolbox from '@/components/sections/toolbox';
+import { NAV_SECTIONS } from '@/data';
+import { useActiveSection } from '@/hooks/use-active-section';
 
-export default function Home() {
+const SECTION_IDS = NAV_SECTIONS.map((section) => section.id);
+
+export default function Home(): React.JSX.Element {
+  const [commandOpen, setCommandOpen] = useState(false);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const activeSection = useActiveSection(SECTION_IDS);
+
+  const openCommandPalette = useCallback((trigger?: HTMLElement | null) => {
+    if (trigger) {
+      returnFocusRef.current = trigger;
+    } else if (
+      typeof document !== 'undefined' &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      returnFocusRef.current = document.activeElement;
+    }
+    setCommandOpen(true);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-background px-2 sm:px-8 md:px-16">
-      <Navigation />
-      <HeroSection />
-      {/* <ContactBar /> */}
-      <AboutSection />
-      <SkillsSection />
-      <ExperienceSection />
-      <CertificationsSection />
-      <ProfilesSection />
-      <Footer />
+    <div className="min-h-screen bg-background bg-grid text-foreground">
+      <SkipLink />
+      <SiteHeader
+        activeSection={activeSection}
+        onOpenCommandPalette={openCommandPalette}
+      />
+
+      <main id="main" className="relative">
+        <Hero onOpenCommandPalette={openCommandPalette} />
+        <Pillars />
+        <CaseStudies />
+        <Experience />
+        <Toolbox />
+        <Credentials />
+        <Contact />
+      </main>
+
+      <SiteFooter />
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        returnFocusRef={returnFocusRef}
+      />
     </div>
   );
 }
