@@ -1,11 +1,11 @@
 {
-  "name": "Kapil Choudhari — Frontend Architect",
+  "name": "Kapil Choudhari — Principal Technical Architect",
   "short_name": "Kapil Choudhari",
-  "description": "Principal Frontend Architect specializing in micro-frontends, design systems, and AI-driven engineering workflows.",
+  "description": "Principal Technical Architect with 14+ years of experience designing scalable web platforms, micro-frontends, full-stack systems, and spec-driven agentic AI workflows.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090b0d",
-  "theme_color": "#090b0d",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
   "icons": [
     {
       "src": "/favicon.svg",

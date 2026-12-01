@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { m, useReducedMotion } from 'framer-motion';
 import { CheckCircle2, ChevronDown } from 'lucide-react';
 import { CASE_STUDIES } from '@/data';
 import Section from '@/components/layout/section';
+import Reveal from '@/components/sections/reveal';
 import { cn } from '@/lib/utils';
 
 export default function CaseStudies() {
-  const prefersReduced = useReducedMotion();
   const [expandedSlugs, setExpandedSlugs] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     CASE_STUDIES.forEach((study, idx) => {
@@ -51,16 +50,10 @@ export default function CaseStudies() {
           const specNumber = `SPEC 03.${idx + 1}`;
 
           return (
-            <m.article
+            <Reveal
               key={study.slug}
+              as="article"
               id={`work-${study.slug}`}
-              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-              animate={prefersReduced ? { opacity: 1, y: 0 } : undefined}
-              whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={
-                prefersReduced ? { duration: 0 } : { duration: 0.3, ease: 'easeOut' }
-              }
               className="hairline tick-corners scroll-mt-24 rounded-[var(--radius)] bg-card/90 p-5 sm:p-7"
             >
               {/* Specification header */}
@@ -221,7 +214,7 @@ export default function CaseStudies() {
                   ))}
                 </ul>
               </div>
-            </m.article>
+            </Reveal>
           );
         })}
       </div>

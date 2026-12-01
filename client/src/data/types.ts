@@ -9,6 +9,8 @@ export type SectionId =
   | 'top'
   | 'pillars'
   | 'work'
+  | 'systems'
+  | 'ai'
   | 'experience'
   | 'toolbox'
   | 'credentials'
@@ -17,8 +19,12 @@ export type SectionId =
 export interface NavSection {
   id: SectionId;
   label: string;
-  /** Zero-padded blueprint index, e.g. "01", "02". */
+  /** Optional concise header label for tight desktop breakpoints (e.g. "Work", "Lab", "AI"). */
+  shortLabel?: string;
+  /** Zero-padded blueprint index ("01".."09" in v2; "01".."07" in v1). */
   index: string;
+  /** Defaults to true; set false to keep link in ⌘K + mobile drawer without crowding 1024px desktop header. */
+  showInDesktopNav?: boolean;
 }
 
 export interface Profile {
@@ -110,4 +116,17 @@ export interface Education {
   degree: string;
   institution: string;
   location: string;
+}
+
+export interface AgenticStage {
+  id: string;
+  code: string;
+  shortLabel: string;
+  title: string;
+  summary: string;
+  inputs: string;
+  mechanism: string;
+  guardrails: string;
+  qualityChecks: string;
+  tools: string[];
 }

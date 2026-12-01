@@ -1,7 +1,6 @@
 import type React from 'react';
 import { ArrowLeft, Compass } from 'lucide-react';
 import { Link } from 'wouter';
-import { Button } from '@/components/ui/button';
 
 export default function NotFound(): React.JSX.Element {
   return (
@@ -23,15 +22,13 @@ export default function NotFound(): React.JSX.Element {
         </p>
 
         <div className="mt-6 flex items-center gap-3">
-          <Button
-            asChild
-            className="gap-2 bg-signal text-signal-foreground hover:bg-signal/90"
+          <Link
+            href="/"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-signal px-4 py-2 text-sm font-medium text-signal-foreground transition-colors hover:bg-signal/90"
           >
-            <Link href="/">
-              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-              Back to Home
-            </Link>
-          </Button>
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            Back to Home
+          </Link>
         </div>
       </div>
     </main>

@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import type React from 'react';
 import {
   ArrowRight,
   Code2,
+  Compass,
   Copy,
   FileDown,
   FolderGit2,
+  Layers,
   Linkedin,
   Moon,
   Sun,
 } from 'lucide-react';
+import { useLocation } from 'wouter';
 import {
   CommandDialog,
   CommandEmpty,
@@ -20,7 +23,12 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@/components/ui/command';
-import { CASE_STUDIES, NAV_SECTIONS, PROFILE } from '@/data';
+import { CASE_STUDIES, NAV_SECTIONS, NAV_SECTIONS_V1, PROFILE } from '@/data';
+import {
+  SHOWCASE_OPTIONS,
+  useShowcase,
+  type ShowcaseVersion,
+} from '@/contexts/showcase-context';
 import { useTheme } from '@/contexts/theme-context';
 import { useToast } from '@/hooks/use-toast';
 
@@ -32,67 +40,18 @@ export interface CommandPaletteProps {
   returnFocusRef?: React.MutableRefObject<HTMLElement | null>;
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
-  return target.isContentEditable;
-}
-
 export default function CommandPalette({
   open,
   onOpenChange,
   returnFocusRef,
 }: CommandPaletteProps): React.JSX.Element {
   const { theme, toggleTheme } = useTheme();
+  const { version, setVersion } = useShowcase();
   const { toast } = useToast();
-  const internalFocusRef = useRef<HTMLElement | null>(null);
+  const [location, setLocation] = useLocation();
   const skipFocusRestoreRef = useRef(false);
 
-  const captureFocusTarget = useCallback(() => {
-    const active =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    if (active && active !== document.body) {
-      if (returnFocusRef) {
-        returnFocusRef.current = active;
-      }
-      internalFocusRef.current = active;
-    }
-  }, [returnFocusRef]);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        event.key.toLowerCase() === 'k'
-      ) {
-        event.preventDefault();
-        if (!open) {
-          captureFocusTarget();
-        }
-        onOpenChange(!open);
-        return;
-      }
-
-      if (
-        event.key === '/' &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !open &&
-        !isEditableTarget(event.target)
-      ) {
-        event.preventDefault();
-        captureFocusTarget();
-        onOpenChange(true);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onOpenChange, captureFocusTarget]);
+  const navSections = version === 'v1' ? NAV_SECTIONS_V1 : NAV_SECTIONS;
 
   const handleCloseAutoFocus = useCallback(
     (event: Event) => {
@@ -101,7 +60,7 @@ export default function CommandPalette({
         return;
       }
 
-      const target = returnFocusRef?.current ?? internalFocusRef.current;
+      const target = returnFocusRef?.current;
       if (target && document.contains(target)) {
         event.preventDefault();
         target.focus();
@@ -115,8 +74,10 @@ export default function CommandPalette({
       skipFocusRestoreRef.current = true;
       onOpenChange(false);
       const id = hash.replace(/^#/, '');
-      window.setTimeout(() => {
-        window.history.replaceState(null, '', `#${id}`);
+
+      const scrollToTarget = () => {
+        const search = window.location.search;
+        window.history.replaceState(null, '', `/${search}#${id}`);
         try {
           window.dispatchEvent(new HashChangeEvent('hashchange'));
         } catch {
@@ -135,9 +96,35 @@ export default function CommandPalette({
             });
           }
         });
-      }, 60);
+      };
+
+      if (location !== '/') {
+        setLocation('/');
+        window.setTimeout(scrollToTarget, 120);
+      } else {
+        window.setTimeout(scrollToTarget, 60);
+      }
     },
-    [onOpenChange],
+    [location, onOpenChange, setLocation],
+  );
+
+  const navigateToRoute = useCallback(
+    (path: string) => {
+      skipFocusRestoreRef.current = true;
+      onOpenChange(false);
+      setLocation(path);
+      window.scrollTo({ top: 0 });
+    },
+    [onOpenChange, setLocation],
+  );
+
+  const handleSwitchShowcase = useCallback(
+    (next: ShowcaseVersion) => {
+      skipFocusRestoreRef.current = true;
+      onOpenChange(false);
+      setVersion(next);
+    },
+    [onOpenChange, setVersion],
   );
 
   const openExternal = useCallback(
@@ -175,19 +162,19 @@ export default function CommandPalette({
       onOpenChange={onOpenChange}
       onCloseAutoFocus={handleCloseAutoFocus}
       title="Command palette"
-      description="Navigate sections, jump to case studies, or run quick actions."
+      description="Navigate sections, jump to case studies, switch showcase editions, or run quick actions."
     >
-      <CommandInput placeholder="Jump to section, case study, or action..." />
-      <CommandList className="max-h-[360px]">
+      <CommandInput placeholder="Jump to section, case study, showcase, or action..." />
+      <CommandList>
         <CommandEmpty className="py-8 text-center font-mono text-xs text-muted-foreground">
           No matching section, case study, or action.
         </CommandEmpty>
 
         <CommandGroup heading="Navigate">
-          {NAV_SECTIONS.map((section) => (
+          {navSections.map((section) => (
             <CommandItem
               key={section.id}
-              value={`${section.index} ${section.label} ${section.id}`}
+              value={`${section.index} ${section.label} ${section.shortLabel ?? ''} ${section.id}`}
               onSelect={() => navigateToHash(`#${section.id}`)}
             >
               <ArrowRight
@@ -218,6 +205,33 @@ export default function CommandPalette({
                   {study.client} · {study.period}
                 </span>
               </div>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+
+        <CommandSeparator />
+
+        <CommandGroup heading="Showcase & Under the Hood">
+          <CommandItem
+            value="under the hood colophon site architecture tokens bundle stats"
+            onSelect={() => navigateToRoute('/colophon')}
+          >
+            <Compass aria-hidden="true" className="text-signal" />
+            <span>Open Under the Hood</span>
+            <CommandShortcut className="font-mono">/colophon</CommandShortcut>
+          </CommandItem>
+
+          {SHOWCASE_OPTIONS.map((option) => (
+            <CommandItem
+              key={option.version}
+              value={`switch showcase edition ${option.version} ${option.label}`}
+              onSelect={() => handleSwitchShowcase(option.version)}
+            >
+              <Layers aria-hidden="true" className="text-trace" />
+              <span>Switch to {option.label}</span>
+              <CommandShortcut className="font-mono">
+                {version === option.version ? 'ACTIVE' : `?v=${option.version.slice(1)}`}
+              </CommandShortcut>
             </CommandItem>
           ))}
         </CommandGroup>
