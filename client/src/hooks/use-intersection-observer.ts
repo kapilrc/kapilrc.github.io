@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
 interface UseIntersectionObserverOptions {
   threshold?: number;
@@ -6,14 +6,18 @@ interface UseIntersectionObserverOptions {
   triggerOnce?: boolean;
 }
 
-export function useIntersectionObserver(
-  options: UseIntersectionObserverOptions = {}
+export function useIntersectionObserver<T extends HTMLElement = HTMLElement>(
+  options: UseIntersectionObserverOptions = {},
 ) {
   const [isIntersecting, setIsIntersecting] = useState(false);
   const [hasIntersected, setHasIntersected] = useState(false);
-  const elementRef = useRef<HTMLElement>(null);
+  const elementRef = useRef<T | null>(null);
 
-  const { threshold = 0.1, rootMargin = '0px 0px -50px 0px', triggerOnce = true } = options;
+  const {
+    threshold = 0.1,
+    rootMargin = "0px 0px -50px 0px",
+    triggerOnce = true,
+  } = options;
 
   useEffect(() => {
     const element = elementRef.current;
@@ -30,7 +34,7 @@ export function useIntersectionObserver(
           }
         });
       },
-      { threshold, rootMargin }
+      { threshold, rootMargin },
     );
 
     observer.observe(element);
