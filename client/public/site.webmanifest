@@ -1,0 +1,21 @@
+{
+  "name": "Kapil Choudhari — Frontend Architect",
+  "short_name": "Kapil Choudhari",
+  "description": "Principal Frontend Architect specializing in micro-frontends, design systems, and AI-driven engineering workflows.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090b0d",
+  "theme_color": "#090b0d",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

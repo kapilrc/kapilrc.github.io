@@ -1,0 +1,7 @@
+node_modules/
+dist/
+client/dist/
+client/dist-ssr/
+client/public/
+docs/
+package-lock.json
