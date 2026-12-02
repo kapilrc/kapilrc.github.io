@@ -15,6 +15,9 @@ import {
 
 const CommandPalette = lazy(() => import('@/components/command-palette'));
 
+const COLOPHON_TITLE =
+  'Under the Hood | Kapil Choudhari: Site Architecture, Tokens & Bundle Stats';
+
 export default function ColophonPage(): React.JSX.Element {
   const [stats, setStats] = useState<BuildStats>(() => readInitialBuildStats());
   const {
@@ -24,6 +27,10 @@ export default function ColophonPage(): React.JSX.Element {
     handleOpenChange,
     returnFocusRef,
   } = useCommandPalette();
+
+  useEffect(() => {
+    document.title = COLOPHON_TITLE;
+  }, []);
 
   useEffect(() => {
     if (!stats.isDevPlaceholder) {

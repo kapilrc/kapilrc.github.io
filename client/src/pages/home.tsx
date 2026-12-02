@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import type React from 'react';
 import SiteFooter from '@/components/layout/site-footer';
 import SiteHeader from '@/components/layout/site-header';
@@ -20,6 +20,8 @@ const CommandPalette = lazy(() => import('@/components/command-palette'));
 
 const SECTION_IDS_V2 = NAV_SECTIONS.map((section) => section.id);
 const SECTION_IDS_V1 = NAV_SECTIONS_V1.map((section) => section.id);
+const HOME_TITLE =
+  'Kapil Choudhari | Principal Technical Architect: Web Platforms, Full-Stack & Agentic Systems';
 
 function SectionPlaceholder({ label }: { label: string }) {
   return (
@@ -47,6 +49,10 @@ export default function Home(): React.JSX.Element {
     handleOpenChange,
     returnFocusRef,
   } = useCommandPalette();
+
+  useEffect(() => {
+    document.title = HOME_TITLE;
+  }, []);
 
   return (
     <div className="min-h-screen bg-background bg-grid text-foreground">

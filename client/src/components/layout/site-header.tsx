@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useRef, useState } from 'react';
 import type React from 'react';
 import { Menu, Search } from 'lucide-react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { NAV_SECTIONS, NAV_SECTIONS_V1, PROFILE } from '@/data';
 import type { NavSection, SectionId } from '@/data/types';
 import { useShowcase } from '@/contexts/showcase-context';
@@ -24,6 +24,7 @@ export default function SiteHeader({
   isSubpage = false,
 }: SiteHeaderProps): React.JSX.Element {
   const { version } = useShowcase();
+  const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hasOpenedMobile, setHasOpenedMobile] = useState(false);
   const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -33,6 +34,7 @@ export default function SiteHeader({
   const desktopSections = sections.filter(
     (section) => section.showInDesktopNav !== false,
   );
+  const isBlueprintsActive = location.startsWith('/blueprints');
 
   const openMobileMenu = () => {
     setHasOpenedMobile(true);
@@ -120,6 +122,39 @@ export default function SiteHeader({
               </a>
             );
           })}
+
+          <span
+            aria-hidden="true"
+            className="mx-1 h-4 w-px bg-line/80"
+          />
+
+          <Link
+            href="/blueprints"
+            aria-current={isBlueprintsActive ? 'page' : undefined}
+            className={cn(
+              'relative inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-colors xl:px-2.5 xl:text-sm',
+              isBlueprintsActive
+                ? 'text-signal'
+                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'hidden font-mono text-[10px] xl:inline',
+                isBlueprintsActive ? 'text-signal' : 'text-trace',
+              )}
+            >
+              BP
+            </span>
+            <span>Blueprints</span>
+            {isBlueprintsActive ? (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-2 -bottom-[16px] h-0.5 bg-signal"
+              />
+            ) : null}
+          </Link>
         </nav>
 
         {/* Right controls: Command Palette, Theme Toggle, Mobile Menu */}

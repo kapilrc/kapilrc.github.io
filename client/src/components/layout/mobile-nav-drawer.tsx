@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type React from 'react';
-import { FileDown, Search, X } from 'lucide-react';
+import { FileDown, Layers, Search, X } from 'lucide-react';
+import { Link, useLocation } from 'wouter';
 import { PROFILE } from '@/data';
 import type { NavSection, SectionId } from '@/data/types';
 import { cn } from '@/lib/utils';
@@ -24,9 +25,11 @@ export default function MobileNavDrawer({
   onOpenCommandPalette,
   triggerRef,
 }: MobileNavDrawerProps): React.JSX.Element | null {
+  const [location] = useLocation();
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const wasOpenRef = useRef(false);
+  const isBlueprintsActive = location.startsWith('/blueprints');
 
   useEffect(() => {
     if (open) {
@@ -103,7 +106,7 @@ export default function MobileNavDrawer({
                 Sheet Index
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Navigate sections or trigger quick actions.
+                Navigate sections, blueprints, or quick actions.
               </p>
             </div>
             <button
@@ -155,6 +158,34 @@ export default function MobileNavDrawer({
                 </a>
               );
             })}
+
+            <div className="mt-2 border-t border-line pt-2">
+              <Link
+                href="/blueprints"
+                aria-current={isBlueprintsActive ? 'page' : undefined}
+                onClick={onClose}
+                className={cn(
+                  'flex items-center justify-between rounded-md border px-3 py-2.5 text-sm font-medium transition-colors',
+                  isBlueprintsActive
+                    ? 'border-signal/60 bg-card text-signal'
+                    : 'border-line/70 bg-card/40 text-foreground hover:border-signal/50 hover:bg-card',
+                )}
+              >
+                <span className="flex items-center gap-3">
+                  <Layers
+                    aria-hidden="true"
+                    className={cn(
+                      'h-4 w-4',
+                      isBlueprintsActive ? 'text-signal' : 'text-trace',
+                    )}
+                  />
+                  <span>Reference Blueprints</span>
+                </span>
+                <span className="rounded border border-line bg-background px-1.5 py-0.5 font-mono text-[10px] text-trace">
+                  BP
+                </span>
+              </Link>
+            </div>
           </nav>
         </div>
 

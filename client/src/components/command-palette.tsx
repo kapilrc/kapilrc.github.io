@@ -7,6 +7,7 @@ import {
   Copy,
   FileDown,
   FolderGit2,
+  Layers,
   Linkedin,
   Moon,
   Sun,
@@ -22,7 +23,13 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@/components/ui/command';
-import { CASE_STUDIES, NAV_SECTIONS, NAV_SECTIONS_V1, PROFILE } from '@/data';
+import {
+  BLUEPRINTS,
+  CASE_STUDIES,
+  NAV_SECTIONS,
+  NAV_SECTIONS_V1,
+  PROFILE,
+} from '@/data';
 import { useShowcase } from '@/contexts/showcase-context';
 import { useTheme } from '@/contexts/theme-context';
 import { useToast } from '@/hooks/use-toast';
@@ -47,6 +54,9 @@ export default function CommandPalette({
   const skipFocusRestoreRef = useRef(false);
 
   const navSections = version === 'v1' ? NAV_SECTIONS_V1 : NAV_SECTIONS;
+  const liveBlueprints = BLUEPRINTS.filter(
+    (blueprint) => blueprint.status === 'live',
+  );
 
   const handleCloseAutoFocus = useCallback(
     (event: Event) => {
@@ -148,12 +158,12 @@ export default function CommandPalette({
       onOpenChange={onOpenChange}
       onCloseAutoFocus={handleCloseAutoFocus}
       title="Command palette"
-      description="Navigate sections, jump to case studies, or run quick actions."
+      description="Navigate sections, open reference blueprints, inspect case studies, or run quick actions."
     >
-      <CommandInput placeholder="Jump to section, case study, or action..." />
+      <CommandInput placeholder="Jump to section, blueprint, case study, or action..." />
       <CommandList>
         <CommandEmpty className="py-8 text-center font-mono text-xs text-muted-foreground">
-          No matching section, case study, or action.
+          No matching section, blueprint, case study, or action.
         </CommandEmpty>
 
         <CommandGroup heading="Navigate">
@@ -171,6 +181,33 @@ export default function CommandPalette({
               <CommandShortcut className="font-mono">
                 {section.index}
               </CommandShortcut>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+
+        <CommandSeparator />
+
+        <CommandGroup heading="Reference Blueprints">
+          <CommandItem
+            value="open reference blueprints hub architecture showcase catalog"
+            onSelect={() => navigateToRoute('/blueprints')}
+          >
+            <Layers aria-hidden="true" className="text-trace" />
+            <span>Open Reference Blueprints</span>
+            <CommandShortcut className="font-mono">/blueprints</CommandShortcut>
+          </CommandItem>
+
+          {liveBlueprints.map((blueprint) => (
+            <CommandItem
+              key={blueprint.slug}
+              value={`${blueprint.code} ${blueprint.title} ${blueprint.subtitle} ${blueprint.category} ${blueprint.patterns.join(' ')}`}
+              onSelect={() => navigateToRoute(blueprint.route)}
+            >
+              <ArrowRight aria-hidden="true" className="text-signal" />
+              <span className="truncate">
+                {blueprint.code}: {blueprint.title}
+              </span>
+              <CommandShortcut className="font-mono">LIVE</CommandShortcut>
             </CommandItem>
           ))}
         </CommandGroup>

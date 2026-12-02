@@ -1,12 +1,13 @@
 /**
  * Build-time static prerenderer for GitHub Pages.
  *
- * Uses React's async `renderToPipeableStream` (`onAllReady`) and wouter's
+ * Uses React 19's `prerenderToNodeStream` + `renderToString` and wouter's
  * `<Router ssrPath={url}>` via `client/src/entry-server.tsx`.
  * - Reads `client/dist/stats.json` emitted by `scripts/vite-build-stats.mjs`
  * - Injects `<link rel="preload" as="font" type="font/woff2" crossorigin>` for Space Grotesk Latin
- * - Prerenders every route in `scripts/routes.mjs` (embedding `__BUILD_STATS__` on `/colophon`)
- * - Emits `client/dist/404.html` and `client/dist/sitemap.xml`
+ * - Injects per-route SEO metadata (`title`, `description`, `canonical`, OG, Twitter)
+ * - Prerenders every route in `scripts/routes.mjs` into both `<route>/index.html` and `<route>.html`
+ * - Embeds `__BUILD_STATS__` on `/colophon` and emits `client/dist/404.html` + `client/dist/sitemap.xml`
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -18,6 +19,42 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'client', 'dist');
 const assetsDir = path.join(distDir, 'assets');
 const ssrDir = path.join(rootDir, 'client', 'dist-ssr');
+
+const ROUTE_META = {
+  '/colophon': {
+    title:
+      'Under the Hood | Kapil Choudhari: Site Architecture, Tokens & Bundle Stats',
+    description:
+      'Technical colophon for kapilrc.github.io: site architecture diagram, live Blueprint design tokens, and real build-time JavaScript, CSS, and font bundle telemetry.',
+    canonical: `${SITE_URL}/colophon/`,
+  },
+  '/blueprints': {
+    title: 'Reference Architecture Blueprints | Kapil Choudhari',
+    description:
+      'Interactive, NDA-free frontend and full-stack reference architecture blueprints covering Zero-Trust Auth and RBAC, schema-driven UI engines, performance labs, and agentic engineering.',
+    canonical: `${SITE_URL}/blueprints/`,
+  },
+  '/blueprints/zero-trust-auth-rbac': {
+    title: 'BP-01: Zero-Trust Frontend Auth & RBAC | Kapil Choudhari',
+    description:
+      'Interactive reference architecture blueprint demonstrating OIDC and MSAL silent token refresh, single-flight 401 request queueing, live RBAC claim enforcement, and architecture decision records.',
+    canonical: `${SITE_URL}/blueprints/zero-trust-auth-rbac/`,
+  },
+  '/blueprints/schema-driven-ui-engine': {
+    title: 'BP-02: Schema-Driven Dynamic UI & Conditional Form Engine | Kapil Choudhari',
+    description:
+      'Interactive reference architecture blueprint demonstrating JSON schema rendering, DAG conditional visibility rules, live authoring workbench, validation gates, and architecture decision records.',
+    canonical: `${SITE_URL}/blueprints/schema-driven-ui-engine/`,
+  },
+};
+
+function escapeHtml(value) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
 function injectAppHtml(template, appHtml) {
   if (template.includes('<!--app-html-->')) {
@@ -48,19 +85,41 @@ function injectBuildStatsScript(html, stats) {
   return html.replace('</body>', `${scriptTag}  </body>`);
 }
 
-function applyRouteHeadMeta(html, route) {
-  if (route === '/colophon') {
-    return html
-      .replace(
-        /<title>[\s\S]*?<\/title>/,
-        '<title>Under the Hood — Kapil Choudhari | Site Architecture, Tokens &amp; Bundle Stats</title>',
-      )
-      .replace(
-        /<link rel="canonical" href="[^"]*"\s*\/>/,
-        `<link rel="canonical" href="${SITE_URL}/colophon/" />`,
-      );
+function replaceMetaContent(html, attrName, attrValue, newContent) {
+  const escapedContent = escapeHtml(newContent);
+  const pattern = new RegExp(
+    `(<meta\\s+${attrName}="${attrValue}"\\s+content=")[^"]*(")`,
+    'm',
+  );
+  if (pattern.test(html)) {
+    return html.replace(pattern, `$1${escapedContent}$2`);
   }
-  return html;
+  const multilinePattern = new RegExp(
+    `(<meta\\s+[\\s\\S]*?${attrName}="${attrValue}"[\\s\\S]*?content=")[^"]*(")`,
+    'm',
+  );
+  return html.replace(multilinePattern, `$1${escapedContent}$2`);
+}
+
+function applyRouteHeadMeta(html, route) {
+  const meta = ROUTE_META[route];
+  if (!meta) return html;
+
+  let next = html
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(meta.title)}</title>`)
+    .replace(
+      /<link rel="canonical" href="[^"]*"\s*\/>/,
+      `<link rel="canonical" href="${escapeHtml(meta.canonical)}" />`,
+    );
+
+  next = replaceMetaContent(next, 'name', 'description', meta.description);
+  next = replaceMetaContent(next, 'property', 'og:title', meta.title);
+  next = replaceMetaContent(next, 'property', 'og:description', meta.description);
+  next = replaceMetaContent(next, 'property', 'og:url', meta.canonical);
+  next = replaceMetaContent(next, 'name', 'twitter:title', meta.title);
+  next = replaceMetaContent(next, 'name', 'twitter:description', meta.description);
+
+  return next;
 }
 
 function buildSitemapXml(routes) {
@@ -137,6 +196,7 @@ async function main() {
       const dirIndexOut = path.join(distDir, trimmed, 'index.html');
       const flatHtmlOut = path.join(distDir, `${trimmed}.html`);
       await fs.mkdir(path.dirname(dirIndexOut), { recursive: true });
+      await fs.mkdir(path.dirname(flatHtmlOut), { recursive: true });
       await fs.writeFile(dirIndexOut, html, 'utf8');
       await fs.writeFile(flatHtmlOut, html, 'utf8');
     }

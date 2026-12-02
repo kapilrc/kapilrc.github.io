@@ -21,3 +21,5 @@ export { AGENTIC_STAGES } from './agentic';
 export { EXPERIENCE } from './experience';
 export { SKILL_GROUPS } from './skills';
 export { AWARDS, CERTIFICATIONS, EDUCATION } from './credentials';
+export type { BlueprintEntry, BlueprintStatus } from './blueprints';
+export { BLUEPRINTS } from './blueprints';
