@@ -5,7 +5,6 @@ import { Link } from 'wouter';
 import { NAV_SECTIONS, NAV_SECTIONS_V1, PROFILE } from '@/data';
 import type { NavSection, SectionId } from '@/data/types';
 import { useShowcase } from '@/contexts/showcase-context';
-import ShowcaseSwitcher from '@/components/layout/showcase-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/utils';
 
@@ -123,10 +122,8 @@ export default function SiteHeader({
           })}
         </nav>
 
-        {/* Right controls: Showcase Switcher, Command Palette, Theme Toggle, Mobile Menu */}
+        {/* Right controls: Command Palette, Theme Toggle, Mobile Menu */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <ShowcaseSwitcher />
-
           <button
             type="button"
             onClick={(event) => onOpenCommandPalette(event.currentTarget)}

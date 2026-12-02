@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type React from 'react';
-import { Check, FileDown, Search, X } from 'lucide-react';
+import { FileDown, Search, X } from 'lucide-react';
 import { PROFILE } from '@/data';
 import type { NavSection, SectionId } from '@/data/types';
-import { SHOWCASE_OPTIONS, useShowcase } from '@/contexts/showcase-context';
 import { cn } from '@/lib/utils';
 
 export interface MobileNavDrawerProps {
@@ -25,7 +24,6 @@ export default function MobileNavDrawer({
   onOpenCommandPalette,
   triggerRef,
 }: MobileNavDrawerProps): React.JSX.Element | null {
-  const { version, setVersion } = useShowcase();
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const wasOpenRef = useRef(false);
@@ -105,7 +103,7 @@ export default function MobileNavDrawer({
                 Sheet Index
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Navigate sections or switch showcase edition.
+                Navigate sections or trigger quick actions.
               </p>
             </div>
             <button
@@ -117,40 +115,6 @@ export default function MobileNavDrawer({
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
-          </div>
-
-          <div className="mt-4 border-b border-line pb-4">
-            <p className="mb-2 font-mono text-[10px] font-medium tracking-widest text-muted-foreground uppercase">
-              Showcase Edition
-            </p>
-            <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Showcase editions">
-              {SHOWCASE_OPTIONS.map((option) => {
-                const isSelected = option.version === version;
-                return (
-                  <button
-                    key={option.version}
-                    type="button"
-                    role="radio"
-                    aria-checked={isSelected}
-                    onClick={() => {
-                      onClose();
-                      setVersion(option.version);
-                    }}
-                    className={cn(
-                      'inline-flex items-center justify-center gap-1.5 rounded-md border px-2.5 py-2 font-mono text-xs font-medium transition-colors',
-                      isSelected
-                        ? 'border-signal bg-card text-signal'
-                        : 'border-line bg-card/40 text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    {isSelected ? (
-                      <Check aria-hidden="true" className="h-3 w-3" />
-                    ) : null}
-                    <span>{option.shortLabel}</span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
           <nav
