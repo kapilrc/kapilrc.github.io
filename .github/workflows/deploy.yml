@@ -2,8 +2,9 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [master]
+    branches: [release]
   pull_request:
+    branches: [release]
   workflow_dispatch:
 
 permissions:
@@ -29,12 +30,12 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/release')
         with:
           path: client/dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/release')
     needs: build
     runs-on: ubuntu-latest
     environment:
