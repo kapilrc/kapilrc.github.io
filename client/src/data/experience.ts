@@ -2,7 +2,7 @@ import type { Role } from './types';
 
 /**
  * Canonical career timeline sourced from the résumé PDF
- * (`client/public/Kapil_Choudhari_TechArch_JS_React_Node.pdf`).
+ * (`client/public/Kapil_Choudhari_Principal_Architect_AI_Web.pdf`).
  */
 export const EXPERIENCE: Role[] = [
   {
@@ -20,13 +20,12 @@ export const EXPERIENCE: Role[] = [
       },
     ],
     highlights: [
-      'Lead solution discovery and technical estimation for multi-million-dollar RFP responses, supporting high-accuracy project delivery.',
-      'Architect and deliver enterprise-grade React.js and Next.js applications using Micro Frontend patterns and Module Federation.',
-      'Define frontend architecture standards, coding guidelines, and reusable design system patterns across teams.',
-      'Architected CI/CD pipelines on Azure and AWS, optimizing deployment throughput and system reliability for enterprise React and Next.js applications.',
-      'Drive performance engineering through bundle optimization, rendering strategy, and API integration patterns.',
-      'Delivered payment and authentication integrations (MSAL, Okta migration, NextAuth) while maintaining enterprise security and compliance requirements.',
-      'Mentored 10+ engineers on React Query, TypeScript, and TDD practices, improving code quality and team velocity.',
+      'Architected a host-and-remote Micro Frontend shell for Fortune 500 B2B platform customers with React, TypeScript, Vite, and Webpack Module Federation, supporting dynamic remote loading and style encapsulation across independent domain apps.',
+      'Led the Okta-to-MSAL identity modernization in the host shell, centralizing token acquisition, silent refresh, and fine-grained RBAC enforcement across remote modules.',
+      'Built Survey Management with dynamic survey authoring, live preview, and conditional display logic (React, TypeScript, React Hook Form, Zod, React Query, Redux) backed by REST APIs for submissions, analytics, and CSV/Excel exports.',
+      'Designed agentic AI workflows combining spec-driven development, custom agent skills, Model Context Protocol (MCP) servers, custom LLM configurations, and autonomous validation loops under strict quality gates.',
+      'Established cross-team architecture standards, a reusable design system, TDD suites (Vitest, React Testing Library, Cypress), and performance tuning across bundles, rendering, and API patterns.',
+      'Architected Azure and AWS CI/CD pipelines for reliable enterprise deployments, led technical discovery and estimation for multi-million-dollar RFPs, and mentored 10+ engineers in React Query, TypeScript, and TDD.',
     ],
     caseStudySlugs: ['admin-shell-mfe', 'dei-synergy', 'ses-portal'],
   },

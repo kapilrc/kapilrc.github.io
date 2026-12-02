@@ -2,20 +2,21 @@ import type { NavSection, Profile } from './types';
 
 export const PROFILE: Profile = {
   name: 'Kapil Choudhari',
-  title: 'Principal Technical Architect — Web Platforms, Full-Stack & Agentic Systems',
+  title:
+    'Principal Frontend Architect | Agentic AI Engineering & Workflows | Full-Stack Web Platforms',
   // [ASK USER] confirm or refine positioning tagline
   tagline:
-    'I architect scalable web platforms, full-stack systems, and spec-driven agentic workflows that let teams ship with confidence.',
+    'I design scalable web platforms, full-stack systems, and spec-driven agentic AI workflows that help engineering teams ship reliably at enterprise scale.',
   summary: [
-    'Technical Architect with 14+ years of experience designing and delivering enterprise web platforms, micro-frontend architectures, and full-stack applications across React, Next.js, TypeScript, Node.js, Python, and cloud-backed data stores.',
-    'I build agentic engineering workflows — custom agent skills, spec-driven development, Model Context Protocol (MCP) server integrations, and multi-step validation loops — to accelerate delivery while enforcing enterprise security, testing, and maintainability standards.',
-    'I partner with product, design, and engineering teams on technical discovery, RFP estimation, architectural governance, and mentoring across Agile delivery cycles.',
+    'Principal Frontend & Full-Stack Technical Architect with 14+ years of experience building enterprise web platforms, Micro Frontend architectures, and full-stack applications with React, Next.js, TypeScript, Node.js, Python, and cloud data stores.',
+    'I apply Agentic AI Engineering across the SDLC using spec-driven workflows, custom agent skills, Model Context Protocol (MCP) servers, and autonomous validation loops under strict security, testing, and code quality standards.',
+    'I lead multi-million-dollar RFP discovery and estimation, Azure and AWS CI/CD pipelines, architectural governance, and engineering mentorship across Agile teams.',
   ],
-  location: 'Pune, India (Remote)',
+  location: 'Pune, India',
   email: 'kapilrc@gmail.com',
   linkedin: 'https://www.linkedin.com/in/kapilchoudhari/',
   github: 'https://github.com/kapilrc',
-  resumeUrl: '/Kapil_Choudhari_TechArch_JS_React_Node.pdf',
+  resumeUrl: '/Kapil_Choudhari_Principal_Architect_AI_Web.pdf',
   avatar: '/kapil-avatar.png',
   yearsExperience: 14,
   availability:

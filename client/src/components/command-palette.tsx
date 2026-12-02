@@ -7,7 +7,6 @@ import {
   Copy,
   FileDown,
   FolderGit2,
-  Layers,
   Linkedin,
   Moon,
   Sun,
@@ -24,11 +23,7 @@ import {
   CommandShortcut,
 } from '@/components/ui/command';
 import { CASE_STUDIES, NAV_SECTIONS, NAV_SECTIONS_V1, PROFILE } from '@/data';
-import {
-  SHOWCASE_OPTIONS,
-  useShowcase,
-  type ShowcaseVersion,
-} from '@/contexts/showcase-context';
+import { useShowcase } from '@/contexts/showcase-context';
 import { useTheme } from '@/contexts/theme-context';
 import { useToast } from '@/hooks/use-toast';
 
@@ -46,7 +41,7 @@ export default function CommandPalette({
   returnFocusRef,
 }: CommandPaletteProps): React.JSX.Element {
   const { theme, toggleTheme } = useTheme();
-  const { version, setVersion } = useShowcase();
+  const { version } = useShowcase();
   const { toast } = useToast();
   const [location, setLocation] = useLocation();
   const skipFocusRestoreRef = useRef(false);
@@ -118,15 +113,6 @@ export default function CommandPalette({
     [onOpenChange, setLocation],
   );
 
-  const handleSwitchShowcase = useCallback(
-    (next: ShowcaseVersion) => {
-      skipFocusRestoreRef.current = true;
-      onOpenChange(false);
-      setVersion(next);
-    },
-    [onOpenChange, setVersion],
-  );
-
   const openExternal = useCallback(
     (url: string) => {
       onOpenChange(false);
@@ -162,9 +148,9 @@ export default function CommandPalette({
       onOpenChange={onOpenChange}
       onCloseAutoFocus={handleCloseAutoFocus}
       title="Command palette"
-      description="Navigate sections, jump to case studies, switch showcase editions, or run quick actions."
+      description="Navigate sections, jump to case studies, or run quick actions."
     >
-      <CommandInput placeholder="Jump to section, case study, showcase, or action..." />
+      <CommandInput placeholder="Jump to section, case study, or action..." />
       <CommandList>
         <CommandEmpty className="py-8 text-center font-mono text-xs text-muted-foreground">
           No matching section, case study, or action.
@@ -211,7 +197,7 @@ export default function CommandPalette({
 
         <CommandSeparator />
 
-        <CommandGroup heading="Showcase & Under the Hood">
+        <CommandGroup heading="Under the Hood">
           <CommandItem
             value="under the hood colophon site architecture tokens bundle stats"
             onSelect={() => navigateToRoute('/colophon')}
@@ -220,20 +206,6 @@ export default function CommandPalette({
             <span>Open Under the Hood</span>
             <CommandShortcut className="font-mono">/colophon</CommandShortcut>
           </CommandItem>
-
-          {SHOWCASE_OPTIONS.map((option) => (
-            <CommandItem
-              key={option.version}
-              value={`switch showcase edition ${option.version} ${option.label}`}
-              onSelect={() => handleSwitchShowcase(option.version)}
-            >
-              <Layers aria-hidden="true" className="text-trace" />
-              <span>Switch to {option.label}</span>
-              <CommandShortcut className="font-mono">
-                {version === option.version ? 'ACTIVE' : `?v=${option.version.slice(1)}`}
-              </CommandShortcut>
-            </CommandItem>
-          ))}
         </CommandGroup>
 
         <CommandSeparator />
